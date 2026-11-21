@@ -1,0 +1,6 @@
+{
+  "name": "TowerDefence.Army.Tests",
+  "references": ["TowerDefence.Army", "TowerDefence.Shared"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

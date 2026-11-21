@@ -1,0 +1,5 @@
+{
+  "name": "TowerDefence.Army",
+  "rootNamespace": "TowerDefence.Army",
+  "references": ["TowerDefence.Shared"]
+}
