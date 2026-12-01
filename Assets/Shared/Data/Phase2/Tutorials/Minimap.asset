@@ -15,6 +15,5 @@ MonoBehaviour:
   Id: Minimap
   Title: Your live minimap
   Pages:
-  - Look at your right controller for the live minimap and Main Base health. Y hides
-    or shows this map. A opens commander overview. Map symbols show you, the base,
-    structures and enemy ships.
+  - "\u2022 A: toggle the wrist minimap.\n\u2022 X: open/close overview.\n\u2022
+    Select a tower to see its range."

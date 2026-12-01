@@ -7859,6 +7859,8 @@ MonoBehaviour:
   Tutorial: {fileID: 3159659384743760350}
   View: {fileID: 3467659466980773047}
   Base: {fileID: 2151751469616466255}
+  Pickups: {fileID: 4616442410077597488}
+  Achievements: {fileID: 491886262934497275}
 --- !u!114 &6248913068260561985
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19239,6 +19241,7 @@ Transform:
   - {fileID: 4495965254994610816}
   - {fileID: 4325645815871549325}
   - {fileID: 9120338461628779044}
+  - {fileID: 8131673526833894217}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4381610153936374986
@@ -33682,6 +33685,74 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.25, y: 6, z: 0.6799975}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &3848673948226933210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8131673526833894217}
+  - component: {fileID: 4616442410077597488}
+  - component: {fileID: 491886262934497275}
+  m_Layer: 0
+  m_Name: NavyProgression
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8131673526833894217
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3848673948226933210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7595875991129802844}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4616442410077597488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3848673948226933210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab269b1d9e9d71a18b9db312ab68c14b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.NavyPickupManager
+  Game: {fileID: 7140593305636867224}
+  Viewer: {fileID: 3971648783198982817}
+  CoinPrefab: {fileID: 4684028327430340762, guid: 15073cec598f43cf2936d7b809431d05, type: 3}
+  ExpPrefab: {fileID: 7686253344786711302, guid: 59a56191e5a0a4b2d9d4dd07064ccc9d, type: 3}
+  DropRadius: 4
+  SelectReach: 5
+  CollectRadius: 1.05
+  MaximumPickups: 48
+--- !u!114 &491886262934497275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3848673948226933210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94847aa90a4c04dc78c27728cc98cf17, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.NavyAchievements
+  Game: {fileID: 7140593305636867224}
+  Catalog: {fileID: 11400000, guid: 77b48247ac204c60c985aede9e4ef6cd, type: 2}
+  NotificationPrefab: {fileID: 3323092432802896342, guid: 1085312a3b9ab159eaedac90d2efc82e, type: 3}
 --- !u!1 &3848805955031975988
 GameObject:
   m_ObjectHideFlags: 0
@@ -79457,6 +79528,29 @@ MonoBehaviour:
   Interaction: {fileID: 4624251382236993083}
   Body: {fileID: 7016900127986354508}
   MoveSpeed: 5
+--- !u!114 &930000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2362497633046252539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44047940bd42440cbe1654b451984248, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.ComfortLocomotion
+  Viewer: {fileID: 3971648783198982817}
+  Body: {fileID: 7016900127986354508}
+  Move: {fileID: 0}
+  Interaction: {fileID: 4624251382236993083}
+  OverlayShader: {fileID: 4800000, guid: 075fa9a05f7a45ce8e324ace477e2e9f, type: 3}
+  SkipMovement: 1
+  MotionDots: 1
+  SkipDistance: 1.1
+  RepeatInterval: 0.45
+  FadeSeconds: 0.09
+  StickThreshold: 0.6
 --- !u!114 &2570419014922796544
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80071,7 +80165,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4659896680324806905, guid: 3450802d690ec880799aa42f5c8851ca, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 920
+      value: 980
       objectReference: {fileID: 0}
     - target: {fileID: 4659896680324806905, guid: 3450802d690ec880799aa42f5c8851ca, type: 3}
       propertyPath: m_LocalScale.x
@@ -80305,26 +80399,3 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4659896680324806905, guid: 3450802d690ec880799aa42f5c8851ca, type: 3}
   m_PrefabInstance: {fileID: 8150299341165598363}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &930000000000000001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2362497633046252539}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44047940bd42440cbe1654b451984248, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.ComfortLocomotion
-  Viewer: {fileID: 3971648783198982817}
-  Body: {fileID: 7016900127986354508}
-  Move: {fileID: 0}
-  Interaction: {fileID: 4624251382236993083}
-  OverlayShader: {fileID: 4800000, guid: 075fa9a05f7a45ce8e324ace477e2e9f, type: 3}
-  SkipMovement: 1
-  MotionDots: 1
-  SkipDistance: 1.1
-  RepeatInterval: 0.45
-  FadeSeconds: 0.09
-  StickThreshold: 0.6

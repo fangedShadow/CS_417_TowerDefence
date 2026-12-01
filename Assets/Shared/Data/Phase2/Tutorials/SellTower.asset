@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: SellTower
   Title: How to sell a tower
   Pages:
-  - Select a tower, choose Sell, and confirm the displayed Money refund. Sell a mounted
-    tower before selling its foundation.
+  - "\u2022 Select a structure \u2192 Sell \u2192 Confirm.\n\u2022 Receive the displayed
+    Money refund.\n\u2022 Sell a tower before its foundation."

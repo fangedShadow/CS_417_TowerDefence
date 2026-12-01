@@ -59,6 +59,7 @@ namespace TowerDefence.Navy
             {
                 bool operating=oil.IsOperating;
                 if(operating&&idle==null)idle=pool.Play(NavyEffectId.OilSteam,transform.position,follow:transform);
+                if(operating&&idle!=null)idle.TrackProduction((runtime.Stats.ResourceGenerationAmount+runtime.Stats.ResourceExpGenerationAmount+runtime.Stats.ResourceUpgradePointGenerationAmount)/Mathf.Max(.05f,runtime.Stats.ResourceGenerationInterval));
                 if(operating&&machinery==null)machinery=pool.Play(NavyEffectId.OilMachinery,transform.position,follow:transform);
                 if(!operating){Release(ref idle);Release(ref machinery);ReleaseIncome();}
                 if(PumpPart!=null)PumpPart.localPosition=pumpRest+(operating?Vector3.up*(Mathf.Sin(Time.time*7)*.018f):Vector3.zero);

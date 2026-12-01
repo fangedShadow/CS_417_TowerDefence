@@ -22,6 +22,7 @@ namespace TowerDefence.Battlefield
         MeshRenderer output;
         Vector2 targetOffset,offset;
         float activity,targetActivity,scale=1,targetScale=1;
+        float roll,targetRoll;
         bool show;
         bool hasGeometry;
         public float FadeAlpha {get;private set;}
@@ -45,20 +46,27 @@ namespace TowerDefence.Battlefield
         void BeforeCamera(ScriptableRenderContext context,Camera camera)
         {if(output!=null)output.enabled=camera==viewer&&hasGeometry&&isActiveAndEnabled;}
         public void SetFade(float alpha){FadeAlpha=Mathf.Clamp01(alpha);}
-        public void SetCues(bool visible,Vector2 target,float motion,float size)
-        {show=visible;targetOffset=Vector2.ClampMagnitude(target,.025f);targetActivity=Mathf.Clamp01(motion);targetScale=Mathf.Clamp(size,.9f,1.1f);}
+        public void SetCues(bool visible,Vector2 target,float motion,float size,float tilt=0)
+        {show=visible;targetOffset=Vector2.ClampMagnitude(target,.025f);targetActivity=Mathf.Clamp01(motion);targetScale=Mathf.Clamp(size,.9f,1.1f);targetRoll=Mathf.Clamp(tilt,-3,3);}
         void LateUpdate()
         {
             if(mesh==null||viewer==null)return;
             float blend=1-Mathf.Exp(-Time.unscaledDeltaTime*8);
             offset=Vector2.Lerp(offset,targetOffset,blend);
             activity=Mathf.Lerp(activity,targetActivity,blend);scale=Mathf.Lerp(scale,targetScale,blend);
+            roll=Mathf.Lerp(roll,targetRoll,blend);
             vertices.Clear();colors.Clear();triangles.Clear();
             if(show)
             {
                 var projection=viewer.stereoEnabled?viewer.GetStereoProjectionMatrix(Camera.StereoscopicEye.Left):viewer.projectionMatrix;
-                float aspect=Mathf.Abs(projection.m11/projection.m00);
-                for(int i=0;i<Positions.Length;i++)Dot(Positions[i]+offset,Radii[i]*scale,Mathf.Max(.5f,aspect));
+                float aspect=Mathf.Max(.5f,Mathf.Abs(projection.m11/projection.m00));
+                float sine=Mathf.Sin(roll*Mathf.Deg2Rad),cosine=Mathf.Cos(roll*Mathf.Deg2Rad);
+                for(int i=0;i<Positions.Length;i++)
+                {
+                    var p=new Vector2(Positions[i].x*aspect,Positions[i].y);
+                    var rotated=new Vector2((p.x*cosine-p.y*sine)/aspect,p.x*sine+p.y*cosine);
+                    Dot(rotated+offset,Radii[i]*scale,aspect);
+                }
             }
             if(FadeAlpha>0)Quad(new Color(0,0,0,FadeAlpha));
             mesh.Clear();mesh.SetVertices(vertices);mesh.SetColors(colors);mesh.SetTriangles(triangles,0);

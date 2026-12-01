@@ -23,6 +23,10 @@ namespace TowerDefence.Battlefield
         public Button BackToCatalog;
         public Button NavyTab, UpgradeTab, ExpandMap, CloseMap, ConfirmPlacement, CancelPlacement, RotatePlacement, RankHelp, TutorialHelp;
         public Button ComfortMovement, ComfortDots;
+        public Button AchievementTab;
+        public AchievementBoardView AchievementBoard;
+        public bool AchievementsOpen {get;private set;}
+        public bool ManagementVisible => PanelContent!=null&&PanelContent.activeSelf&&(PanelContent.GetComponent<UiTransition>()==null||!PanelContent.GetComponent<UiTransition>().IsHiding);
         public Behaviour[] LocomotionProviders;
         private readonly List<CatalogEntryView> rows = new List<CatalogEntryView>();
         private float nextStats,errorUntil;
@@ -46,6 +50,8 @@ namespace TowerDefence.Battlefield
             if(RotatePlacement!=null)RotatePlacement.onClick.AddListener(Preview.Rotate);
             RankHelp.onClick.AddListener(() => Tutorials.Show("RankExplanation"));
             TutorialHelp.onClick.AddListener(Tutorials.ShowNextTopic);
+            if(AchievementTab!=null)AchievementTab.onClick.AddListener(()=>SetAchievements(!AchievementsOpen));
+            if(AchievementBoard!=null&&Session.Game!=null)AchievementBoard.Bind(Session.Game.Achievements);
             comfort=Interaction!=null&&Interaction.PhysicalCamera!=null?Interaction.PhysicalCamera.GetComponentInParent<ComfortLocomotion>():null;
             if(ComfortMovement!=null)ComfortMovement.onClick.AddListener(()=>{if(comfort!=null)comfort.SetSkipMovement(!comfort.SkipMovement);RefreshComfort();});
             if(ComfortDots!=null)ComfortDots.onClick.AddListener(()=>{if(comfort!=null)comfort.SetMotionDots(!comfort.MotionDots);RefreshComfort();});
@@ -83,7 +89,7 @@ namespace TowerDefence.Battlefield
         private void OnSelected(PlacedStructure instance)
         {
             bool selected=instance!=null&&instance.Alive;
-            if(CatalogBody!=null){CatalogBody.SetActive(!selected);Actions.gameObject.SetActive(selected);}
+            if(CatalogBody!=null){CatalogBody.SetActive(!selected&&!AchievementsOpen);Actions.gameObject.SetActive(selected&&!AchievementsOpen);}
             Actions.Refresh();
         }
         public void Refresh()
@@ -140,6 +146,7 @@ namespace TowerDefence.Battlefield
         }
         private void ShowTab(bool global)
         {
+            if(AchievementsOpen)SetAchievements(false);
             globalTabOpen=global;
             Construction.Select(null);
             ConstructionTab.SetActive(!global); GlobalTab.SetActive(global);
@@ -153,6 +160,25 @@ namespace TowerDefence.Battlefield
             ShowTab(next);if(next)Tutorials.ShowOnce("UpgradeTower");
         }
         public void ToggleCommander()=>SetCommander(!CommanderOpen);
+        public void HandleOverviewButton()
+        {
+            if(CommanderOpen)SetCommander(false);
+            else if(ManagementVisible)SetAchievements(!AchievementsOpen);
+            else SetCommander(true);
+        }
+        public void SetAchievements(bool value)
+        {
+            AchievementsOpen=value;
+            if(!value&&!Tutorials.ManagedByGame&&Tutorials.Current!=null&&Tutorials.Current.Definition.Id=="Achievements")Tutorials.Close();
+            if(AchievementBoard!=null){AchievementBoard.gameObject.SetActive(value);AchievementBoard.Refresh();}
+            ConstructionTab.SetActive(!value&&!globalTabOpen);GlobalTab.SetActive(!value&&globalTabOpen);
+            OnSelected(Construction.Selected);
+            if(value)Tutorials.ShowOnce("Achievements");
+            PlayToggleSound();
+        }
+        public void PlayToggleSound()
+        {TowerDefence.Navy.NavyEffectPool.Instance?.Play(TowerDefence.Navy.NavyEffectId.PanelToggled,Interaction.PhysicalCamera.transform.position);}
+        public void ToggleMinimap(){Hud.ToggleCompact();PlayToggleSound();}
         public void SetCommander(bool value)
         {
             if (value == Interaction.CommanderOpen) return;
@@ -166,17 +192,21 @@ namespace TowerDefence.Battlefield
             }
             else
             {
+                if(AchievementsOpen)SetAchievements(false);
                 HideForPlacement();
             }
-            ConstructionTab.SetActive(!globalTabOpen); GlobalTab.SetActive(globalTabOpen);
+            ConstructionTab.SetActive(!AchievementsOpen&&!globalTabOpen); GlobalTab.SetActive(!AchievementsOpen&&globalTabOpen);
             CommanderRoot.SetActive(value); CollapsedMinimap.SetActive(!value);
             if(Hud!=null)Hud.SetExpanded(value);
+            PlayToggleSound();
         }
         public void ToggleVisible()
         {
+            PlayToggleSound();
             var animation=PanelContent.GetComponent<UiTransition>();
             if(PanelContent.activeSelf&&(animation==null||!animation.IsHiding))
             {
+                if(AchievementsOpen)SetAchievements(false);
                 if(CommanderOpen)SetCommander(false);
                 if(animation!=null)animation.Hide();else PanelContent.SetActive(false);return;
             }
@@ -185,6 +215,7 @@ namespace TowerDefence.Battlefield
         }
         public void ShowPhysicalPanel(bool reposition=false)
         {
+            if(AchievementsOpen)SetAchievements(false);
             var animation=PanelContent.GetComponent<UiTransition>();
             if(reposition||!PanelContent.activeSelf||!positioned||(animation!=null&&animation.IsHiding))PositionNearPlayer();
             if(animation!=null)animation.Show();else PanelContent.SetActive(true);
@@ -210,7 +241,7 @@ namespace TowerDefence.Battlefield
             var popup = Session.Game!=null&&Session.Game.isActiveAndEnabled&&Session.Game.State==NavyGameState.Tutorial?
                 Tutorials.ShowForGame("SellTower"):Tutorials.Show("SellTower");
             if (popup != null) popup.Confirmation("Sell " + target.Definition.DisplayName + "?",
-                "Refund: " + target.Runtime.Stats.SellValue + " Money.\nThe selected structure will be removed. Sell mounted towers before their foundation.",
+                "• Refund: " + target.Runtime.Stats.SellValue + " Money.\n• This structure will be removed.",
                 () => Construction.TrySell(target, out _));
         }
     }

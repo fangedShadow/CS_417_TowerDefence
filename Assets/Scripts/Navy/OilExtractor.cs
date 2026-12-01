@@ -36,10 +36,14 @@ namespace TowerDefence.Navy
             int money = ProductionTotal(cycles, runtime.Stats.ResourceGenerationAmount);
             int exp = ProductionTotal(cycles, runtime.Stats.ResourceExpGenerationAmount);
             int points = ProductionTotal(cycles, runtime.Stats.ResourceUpgradePointGenerationAmount);
-            if (money > 0) resources.AddMoney(money);
-            if (exp > 0) resources.AddExp(exp);
+            if(activity is IProductionDrops drops) drops.SpawnProduction(runtime,resources,money,exp);
+            else
+            {
+                if (money > 0) resources.AddMoney(money);
+                if (exp > 0) resources.AddExp(exp);
+            }
             if (points > 0) resources.AddUpgradePoints(points);
-            productionRemaining += cycles * interval;
+            productionRemaining = Mathf.Max(.05f,productionRemaining+cycles*interval)*Random.Range(.9f,1.1f);
             if (money > 0 || exp > 0 || points > 0) Produced?.Invoke(money, exp, points);
         }
         private static int ProductionTotal(int cycles, int perCycle) =>

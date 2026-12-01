@@ -23,11 +23,11 @@ namespace TowerDefence.Battlefield
             if(popup==null)return;
             Game.Panel.Tutorials.MarkSeen(step.PopupId);
             bool task=step.Task!=TutorialTask.Explanation&&!Replay&&!accomplished.Contains(StepIndex);
-            popup.Present("Navy tutorial "+(StepIndex+1)+" / "+steps.Length+" — "+step.Title,
-                step.Instructions+(task?"\n\nComplete this construction task to continue. Close hides these instructions; use Resume tutorial to return.":""),
+            popup.Present(step.Title,
+                step.Instructions+(task?"\n\nBuild it to continue.":""),
                 task?step.Task==TutorialTask.Foundation?"Choose foundation":"Choose turret":StepIndex==steps.Length-1?"Finish tutorial":"Next",
                 ()=>{if(task)ChooseConstruction(step.Task);else Next();},
-                StepIndex>0?"Back":null,StepIndex>0?(System.Action)Back:null,"Hide instructions",()=>Game.Panel.Tutorials.Close());
+                StepIndex>0?"Back":null,StepIndex>0?(System.Action)Back:null,"Hide",()=>Game.Panel.Tutorials.Close());
             if(popup.Progress!=null)popup.Progress.text=$"{StepIndex+1} / {steps.Length}";Game.Refresh();
         }
         void ChooseConstruction(TutorialTask task)

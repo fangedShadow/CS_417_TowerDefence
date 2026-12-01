@@ -66,6 +66,10 @@ MonoBehaviour:
   - {fileID: 1308609086306515118, guid: 57c89cb88d25cdbf295d510e8f524fab, type: 3}
   - {fileID: 497693638324345140, guid: 89241ac79458ca845ba5b0dcfbf4ec09, type: 3}
   - {fileID: 7414576439255702165, guid: bf5ffeae6018887a48944ab1e274b9d6, type: 3}
+  - {fileID: 3701471424310018611, guid: 598d4c3132686bf5eaf4b5be0ca70212, type: 3}
+  - {fileID: 5681496445973019950, guid: fba97b40a0306b244b693847a07f4709, type: 3}
+  - {fileID: 2744877255430850451, guid: 8dffb11fad88bce34ba21518757c24f9, type: 3}
+  - {fileID: 7216563979057542752, guid: 0099dda16c81eea8c92355f4a9074930, type: 3}
   OutlineMaterial: {fileID: 2100000, guid: b57246123266002b6bbb691952221841, type: 2}
   PreviewFadeMaterial: {fileID: 2100000, guid: e311908a621617697b0600b697efc661, type: 2}
   MaximumActiveEffects: 100

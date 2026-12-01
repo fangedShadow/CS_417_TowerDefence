@@ -351,7 +351,7 @@
                 {
                     "name": "",
                     "id": "249f7f69-832e-4fe0-ab67-df925acdfaed",
-                    "path": "<XRController>{LeftHand}/primaryButton",
+                    "path": "<XRController>{LeftHand}/secondaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -384,7 +384,7 @@
                 {
                     "name": "",
                     "id": "824b4ad1-7a52-4005-8c74-239457e79f87",
-                    "path": "<XRController>{RightHand}/primaryButton",
+                    "path": "<XRController>{LeftHand}/primaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -395,7 +395,7 @@
                 {
                     "name": "",
                     "id": "e8dced0d-c002-4bed-b251-26428cb4cffb",
-                    "path": "<XRController>{LeftHand}/secondaryButton",
+                    "path": "<XRController>{RightHand}/primaryButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

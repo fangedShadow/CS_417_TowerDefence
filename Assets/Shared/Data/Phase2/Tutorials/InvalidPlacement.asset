@@ -15,6 +15,5 @@ MonoBehaviour:
   Id: InvalidPlacement
   Title: Invalid placement
   Pages:
-  - Point at a green compatible cell before pressing the right trigger. Foundations
-    need free ocean cells, and towers need compatible empty foundations. Shipping
-    lanes must stay clear. Right grip exits placement.
+  - "\u2022 Build only on valid green cells.\n\u2022 Keep occupied cells and shipping
+    lanes clear.\n\u2022 Navy towers need a compatible empty foundation."

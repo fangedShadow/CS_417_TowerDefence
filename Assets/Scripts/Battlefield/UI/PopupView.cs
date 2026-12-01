@@ -14,6 +14,8 @@ namespace TowerDefence.Battlefield
         private TutorialPopupController owner;
         public void Bind(TutorialPopupController controller)
         {
+            GetComponent<FactionSelectionView>()?.Hide();
+            CompactLayout();
             owner = controller; page = 0;
             Next.onClick.RemoveAllListeners(); Back.onClick.RemoveAllListeners(); Close.onClick.RemoveAllListeners();
             Next.onClick.AddListener(() => { if (page + 1 < Definition.Pages.Length) { page++; Refresh(); } else owner.Close(); });
@@ -38,6 +40,8 @@ namespace TowerDefence.Battlefield
         }
         public void Present(string title,string body,string nextLabel,Action next,string backLabel,Action back,string closeLabel,Action close)
         {
+            GetComponent<FactionSelectionView>()?.Hide();
+            CompactLayout();
             Title.text=title;Body.text=body;
             if(Progress!=null)Progress.text=string.Empty;
             Configure(Next,nextLabel,next);Configure(Back,backLabel,back);Configure(Close,closeLabel,close);
@@ -48,6 +52,21 @@ namespace TowerDefence.Battlefield
             button.onClick.RemoveAllListeners();button.gameObject.SetActive(!string.IsNullOrEmpty(label));button.interactable=action!=null;
             var text=button.GetComponentInChildren<TMP_Text>();if(text!=null){text.text=label;text.enableAutoSizing=true;text.fontSizeMin=16;text.fontSizeMax=22;}
             if(action!=null)button.onClick.AddListener(()=>action());
+        }
+        void CompactLayout()
+        {
+            if(!(transform is RectTransform root))return;
+            root.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,460);
+            Place(Title.rectTransform,34,-24,832,64);Place(Body.rectTransform,34,-110,832,198);
+            if(Progress!=null)Place(Progress.rectTransform,34,-322,832,26);
+            Place((RectTransform)Back.transform,34,-370,256,58);
+            Place((RectTransform)Next.transform,322,-370,256,58);
+            Place((RectTransform)Close.transform,610,-370,256,58);
+        }
+        static void Place(RectTransform rect,float x,float y,float width,float height)
+        {
+            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,1);
+            rect.anchoredPosition=new Vector2(x,y);rect.sizeDelta=new Vector2(width,height);
         }
     }
 }

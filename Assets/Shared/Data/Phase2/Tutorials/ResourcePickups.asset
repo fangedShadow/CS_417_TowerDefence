@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17a73f76e324318e5907c19d3b066f8c, type: 3}
+  m_Name: ResourcePickups
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.TutorialDefinition
+  Id: ResourcePickups
+  Title: Extractor supplies
+  Pages:
+  - "\u2022 During waves: L1 drops Money; L2/L3 drop Money + EXP.\n\u2022 L3 also
+    adds Upgrade Points directly.\n\u2022 Drops stay within 4 m of their extractor.\n\u2022
+    Walk close, or aim within 5 m and press trigger."
