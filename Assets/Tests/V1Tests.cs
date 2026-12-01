@@ -644,6 +644,126 @@ namespace TowerDefence.Tests
             Assert.That(Object.FindObjectsByType<NavyEffect>(FindObjectsSortMode.None).Any(e=>e.IsLeased&&(e.Id==NavyEffectId.OilSteam||e.Id==NavyEffectId.OilMachinery||e.Id==NavyEffectId.Income)),Is.False);
         }
 
+        [Test]
+        public void ComfortOptionsAreWiredWithoutChangingJumpOrTracking()
+        {
+            var comfort=game.Panel.Interaction.PhysicalCamera.GetComponentInParent<ComfortLocomotion>();
+            Assert.That(comfort,Is.Not.Null);Assert.That(comfort.Overlay,Is.Not.Null);
+            Assert.That(comfort.SkipMovement,Is.True);Assert.That(comfort.MotionDots,Is.True);
+            Assert.That(comfort.Move,Is.SameAs(comfort.GetComponentInChildren<ContinuousMoveProvider>()));
+            Assert.That(comfort.Move.leftHandMoveInput.inputActionReference.action.enabled,Is.True);
+            Assert.That(comfort.Overlay.GetComponentsInChildren<Collider>(),Is.Empty);
+            var jump=comfort.GetComponent<JumpInteractionGate>();
+            Assert.That(jump.JumpAction.action.bindings.Any(b=>b.path=="<XRController>{RightHand}/secondaryButton"),Is.True);
+            Assert.That(jump.Jump.enabled,Is.True);
+            Assert.That(ShaderUtil.GetShaderMessages(comfort.OverlayShader).Any(m=>m.severity==UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error),Is.False);
+            var panel=game.Panel;Assert.That(panel.ComfortMovement,Is.Not.Null);Assert.That(panel.ComfortDots,Is.Not.Null);
+            panel.ComfortMovement.onClick.Invoke();Assert.That(comfort.SkipMovement,Is.False);
+            Assert.That(panel.ComfortMovement.GetComponentInChildren<TMPro.TMP_Text>().text,Does.Contain("Smooth"));
+            panel.ComfortDots.onClick.Invoke();Assert.That(comfort.MotionDots,Is.False);
+            Assert.That(panel.ComfortDots.GetComponentInChildren<TMPro.TMP_Text>().text,Does.Contain("Off"));
+            panel.ComfortMovement.onClick.Invoke();panel.ComfortDots.onClick.Invoke();
+            Assert.That(comfort.SkipMovement&&comfort.MotionDots,Is.True);
+            Assert.That(jump.Jump.enabled,Is.True);
+            foreach(var button in new[]{panel.ComfortMovement,panel.ComfortDots})
+            {
+                var rect=(RectTransform)button.transform;
+                var bounds=new Vector3[4];rect.GetWorldCorners(bounds);
+                foreach(var corner in bounds)Assert.That(((RectTransform)panel.PanelContent.transform).rect.Contains(panel.PanelContent.transform.InverseTransformPoint(corner)),Is.True);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BlinkStepsMoveOnlyUnderFadeRespectBordersAndRejectUnsupportedGround()
+        {
+            Onboard();panel.Tutorials.Close();
+            var comfort=panel.Interaction.PhysicalCamera.GetComponentInParent<ComfortLocomotion>();
+            var body=comfort.Body;comfort.GetComponent<DesktopNavigation>().enabled=false;
+            body.enabled=false;comfort.transform.SetPositionAndRotation(new Vector3(-8,2,-32),Quaternion.identity);body.enabled=true;
+            comfort.Viewer.transform.localRotation=Quaternion.identity;Physics.SyncTransforms();
+            yield return new WaitForSeconds(1.1f);Assert.That(comfort.IsGrounded,Is.True);
+            var start=comfort.transform.position;
+            panel.SetCommander(true);panel.Tutorials.Close();panel.Preview.Begin(Entry(TowerKind.Foundation));
+            Assert.That(comfort.TrySkip(Vector2.up*.1f),Is.False);
+            Assert.That(comfort.TrySkip(Vector2.up),Is.True);
+            Assert.That(comfort.TrySkip(Vector2.up),Is.False,"A held stick cannot overlap steps");
+            bool moved=false;float timeout=Time.realtimeSinceStartup+2;
+            while(comfort.IsSkipping&&Time.realtimeSinceStartup<timeout)
+            {
+                if(!moved&&Vector3.ProjectOnPlane(comfort.transform.position-start,Vector3.up).magnitude>.1f)
+                {moved=true;Assert.That(comfort.Overlay.FadeAlpha,Is.EqualTo(1).Within(.001f));}
+                yield return null;
+            }
+            Assert.That(moved,Is.True);Assert.That(comfort.IsSkipping,Is.False);Assert.That(comfort.Overlay.FadeAlpha,Is.Zero);
+            Assert.That(comfort.transform.position.z-start.z,Is.EqualTo(comfort.SkipDistance).Within(.08f));
+            Assert.That(comfort.transform.position.y,Is.EqualTo(start.y).Within(.08f));
+            panel.Preview.Cancel();panel.SetCommander(false);
+
+            var wall=new GameObject("Test invisible border");spawned.Add(wall);wall.layer=9;
+            wall.transform.position=comfort.transform.position+new Vector3(0,2,.55f);
+            wall.AddComponent<BoxCollider>().size=new Vector3(4,4,.05f);Physics.SyncTransforms();
+            yield return new WaitForSecondsRealtime(.5f);start=comfort.transform.position;
+            Assert.That(comfort.TrySkip(Vector2.up),Is.True);
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(comfort.transform.position.z-start.z,Is.LessThan(.4f),"CharacterController must sweep against thin safety walls");
+            Assert.That(body.enabled,Is.True);wall.SetActive(false);
+
+            yield return new WaitForSecondsRealtime(.5f);start=comfort.transform.position;
+            Assert.That(comfort.TrySkip(Vector2.up),Is.True);comfort.SetSkipMovement(false);
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.That(comfort.IsSkipping,Is.False);Assert.That(comfort.Overlay.FadeAlpha,Is.Zero);
+            Assert.That(comfort.transform.position.z,Is.EqualTo(start.z).Within(.01f));
+
+            var platform=new GameObject("Isolated safe ground");spawned.Add(platform);
+            platform.transform.position=Origin-Vector3.up*.1f;platform.AddComponent<BoxCollider>().size=new Vector3(4,.2f,1);
+            body.enabled=false;comfort.transform.position=Origin+new Vector3(0,.15f,.2f);body.enabled=true;Physics.SyncTransforms();
+            comfort.SetSkipMovement(true);yield return new WaitForSecondsRealtime(.6f);
+            Assert.That(comfort.IsGrounded,Is.True);Assert.That(comfort.TrySkip(Vector2.up),Is.False,"Do not blink over unsupported water or gaps");
+
+            var ramp=new GameObject("Test walkable ramp");spawned.Add(ramp);
+            ramp.transform.SetPositionAndRotation(Origin+new Vector3(10,1,0),Quaternion.Euler(-20,0,0));
+            ramp.AddComponent<BoxCollider>().size=new Vector3(4,.2f,8);
+            body.enabled=false;comfort.transform.position=Origin+new Vector3(10,2,-2);body.enabled=true;Physics.SyncTransforms();
+            yield return new WaitForSecondsRealtime(1.1f);start=comfort.transform.position;
+            Assert.That(comfort.TrySkip(Vector2.up),Is.True);yield return new WaitForSecondsRealtime(.5f);
+            Assert.That(comfort.transform.position.y-start.y,Is.InRange(.25f,.6f),"Climb supported slopes");
+            Assert.That(comfort.TrySkip(Vector2.down),Is.True);yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(comfort.transform.position.y,Is.EqualTo(start.y).Within(.08f),"Descend without falling");
+        }
+
+        [UnityTest]
+        public IEnumerator MotionCuesStayPeripheralAndCanBeDisabledIndependentlyOfBlinkFade()
+        {
+            var comfort=panel.Interaction.PhysicalCamera.GetComponentInParent<ComfortLocomotion>();
+            var overlay=comfort.Overlay;var move=comfort.Move;var reader=move.leftHandMoveInput;
+            Assert.That(reader.bypass,Is.Not.Null);comfort.enabled=false;Assert.That(reader.bypass,Is.Null);
+            comfort.enabled=true;Assert.That(reader.bypass,Is.Not.Null);comfort.enabled=false;
+            overlay.SetCues(true,new Vector2(.2f,0),1,1);yield return null;yield return null;
+            Assert.That(overlay.CuesVisible,Is.True);Assert.That(overlay.DotCount,Is.EqualTo(12));
+            Assert.That(overlay.CueOffset.magnitude,Is.LessThanOrEqualTo(.0251f));
+            var mesh=overlay.GetComponent<MeshFilter>().sharedMesh;
+            Assert.That(mesh.vertexCount,Is.GreaterThan(0));
+            foreach(var vertex in mesh.vertices)Assert.That(Mathf.Abs(vertex.x)>.3f||Mathf.Abs(vertex.y)>.65f,Is.True,"Keep the centre clear");
+            Assert.That(mesh.colors32.Any(c=>c.b>c.g&&c.g>c.r&&c.a>0),Is.True,"Light-blue cues");
+            var view=comfort.Viewer;int width=Mathf.RoundToInt(800*view.aspect);
+            var target=new RenderTexture(width,800,24);var pixels=new Texture2D(width,800,TextureFormat.RGB24,false);
+            var previous=RenderTexture.active;int mask=view.cullingMask,layer=overlay.gameObject.layer;var clear=view.clearFlags;var background=view.backgroundColor;
+            try
+            {
+                overlay.gameObject.layer=31;view.cullingMask=1<<31;view.clearFlags=CameraClearFlags.SolidColor;view.backgroundColor=new Color(.04f,.04f,.04f);
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(view,new UnityEngine.Rendering.RenderPipeline.StandardRequest{destination=target});
+                RenderTexture.active=target;pixels.ReadPixels(new Rect(0,0,width,800),0,0);pixels.Apply();
+                Assert.That(pixels.GetPixels().Count(c=>c.b>c.r+.15f&&c.g>c.r+.08f),Is.GreaterThan(100),"Actual shader must draw blue dots");
+                Assert.That(pixels.GetPixel(width/2,400).b,Is.LessThan(.15f),"The centre stays transparent");
+                File.WriteAllBytes("/tmp/cs417-motion-cues-preview.png",pixels.EncodeToPNG());
+            }
+            finally
+            {overlay.gameObject.layer=layer;view.cullingMask=mask;view.clearFlags=clear;view.backgroundColor=background;RenderTexture.active=previous;Object.Destroy(target);Object.Destroy(pixels);}
+            overlay.SetCues(false,Vector2.zero,0,1);overlay.SetFade(1);yield return null;yield return null;
+            Assert.That(overlay.CuesVisible,Is.False);Assert.That(mesh.colors32.All(c=>c.a==255&&c.r==0&&c.g==0&&c.b==0),Is.True,"Fade still covers the view with dots off");
+            overlay.SetFade(0);yield return null;Assert.That(mesh.vertexCount,Is.Zero);
+        }
+
         [UnityTest]
         public IEnumerator BaseDestructionStopsTheGameAndRestartResetsTheWholeSession()
         {

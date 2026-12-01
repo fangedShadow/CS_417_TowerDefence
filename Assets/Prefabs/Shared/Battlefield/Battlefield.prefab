@@ -79412,6 +79412,9 @@ PrefabInstance:
       addedObject: {fileID: 797980046080733441}
     - targetCorrespondingSourceObject: {fileID: 493040321345167194, guid: 4f968ccc4494fe4b9bd9ff8e38bef901, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 930000000000000001}
+    - targetCorrespondingSourceObject: {fileID: 493040321345167194, guid: 4f968ccc4494fe4b9bd9ff8e38bef901, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 2570419014922796544}
     - targetCorrespondingSourceObject: {fileID: 1225198027537729030, guid: 4f968ccc4494fe4b9bd9ff8e38bef901, type: 3}
       insertIndex: -1
@@ -80302,3 +80305,26 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4659896680324806905, guid: 3450802d690ec880799aa42f5c8851ca, type: 3}
   m_PrefabInstance: {fileID: 8150299341165598363}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &930000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2362497633046252539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44047940bd42440cbe1654b451984248, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.ComfortLocomotion
+  Viewer: {fileID: 3971648783198982817}
+  Body: {fileID: 7016900127986354508}
+  Move: {fileID: 0}
+  Interaction: {fileID: 4624251382236993083}
+  OverlayShader: {fileID: 4800000, guid: 075fa9a05f7a45ce8e324ace477e2e9f, type: 3}
+  SkipMovement: 1
+  MotionDots: 1
+  SkipDistance: 1.1
+  RepeatInterval: 0.45
+  FadeSeconds: 0.09
+  StickThreshold: 0.6

@@ -22,11 +22,13 @@ namespace TowerDefence.Battlefield
         public GameObject CatalogBody;
         public Button BackToCatalog;
         public Button NavyTab, UpgradeTab, ExpandMap, CloseMap, ConfirmPlacement, CancelPlacement, RotatePlacement, RankHelp, TutorialHelp;
+        public Button ComfortMovement, ComfortDots;
         public Behaviour[] LocomotionProviders;
         private readonly List<CatalogEntryView> rows = new List<CatalogEntryView>();
         private float nextStats,errorUntil;
         private bool initialized;
         private bool globalTabOpen, positioned;
+        private ComfortLocomotion comfort;
         [Range(1.5f,4)] public float OpenDistance = 2.6f;
         public bool CommanderOpen => Interaction != null && Interaction.CommanderOpen;
         private void Start() => Initialize();
@@ -44,6 +46,9 @@ namespace TowerDefence.Battlefield
             if(RotatePlacement!=null)RotatePlacement.onClick.AddListener(Preview.Rotate);
             RankHelp.onClick.AddListener(() => Tutorials.Show("RankExplanation"));
             TutorialHelp.onClick.AddListener(Tutorials.ShowNextTopic);
+            comfort=Interaction!=null&&Interaction.PhysicalCamera!=null?Interaction.PhysicalCamera.GetComponentInParent<ComfortLocomotion>():null;
+            if(ComfortMovement!=null)ComfortMovement.onClick.AddListener(()=>{if(comfort!=null)comfort.SetSkipMovement(!comfort.SkipMovement);RefreshComfort();});
+            if(ComfortDots!=null)ComfortDots.onClick.AddListener(()=>{if(comfort!=null)comfort.SetMotionDots(!comfort.MotionDots);RefreshComfort();});
             Session.Changed += Refresh;
             Construction.SelectionChanged += OnSelected;
             Construction.Feedback += OnFeedback;
@@ -84,6 +89,7 @@ namespace TowerDefence.Battlefield
         public void Refresh()
         {
             if (!initialized) return;
+            RefreshComfort();
             int active = 0;
             foreach (var entry in Session.Catalog) if (Session.FactionActive(entry.Faction)) active+=entry.Tiers.Length>1?2:1;
             if (rows.Count != active) RebuildCatalog();
@@ -98,6 +104,19 @@ namespace TowerDefence.Battlefield
             if(errorUntil>Time.unscaledTime)PlacementText.text=StatusText.text;
             PlacementText.color=errorUntil>Time.unscaledTime?StatusText.color:Preview.Entry!=null?(Preview.Valid?new Color(.4f,.95f,.75f):new Color(1,.35f,.32f)):StatusText.color;
             foreach (var row in rows) row.Refresh(); Actions.Refresh();
+        }
+        private void RefreshComfort()
+        {
+            if(ComfortMovement!=null)
+            {
+                ComfortMovement.interactable=comfort!=null;
+                ComfortMovement.GetComponentInChildren<TMP_Text>().text=comfort!=null&&comfort.SkipMovement?"Movement: Blink steps":"Movement: Smooth";
+            }
+            if(ComfortDots!=null)
+            {
+                ComfortDots.interactable=comfort!=null;
+                ComfortDots.GetComponentInChildren<TMP_Text>().text=comfort!=null&&comfort.MotionDots?"Motion dots: On":"Motion dots: Off";
+            }
         }
         public void ShowError(string message)=>OnFeedback(message,false);
         private void OnFeedback(string message, bool success)
