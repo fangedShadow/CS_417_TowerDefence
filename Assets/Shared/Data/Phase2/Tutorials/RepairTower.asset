@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: RepairTower
   Title: How to repair a tower
   Pages:
-  - Select a damaged tower and choose Repair. The displayed Money cost restores its
-    health. Full-health towers cannot be repaired.
+  - "\u2022 Select a damaged structure \u2192 Repair.\n\u2022 Pay the displayed Money
+    cost.\n\u2022 Health returns to its maximum."

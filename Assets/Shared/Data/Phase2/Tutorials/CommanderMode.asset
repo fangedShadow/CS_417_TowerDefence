@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: CommanderMode
   m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.TutorialDefinition
   Id: CommanderMode
-  Title: Commander overview
+  Title: Movement and controls
   Pages:
-  - 'Press A for commander overview: map left, management right. Movement and turning
-    remain available. Select a card and press the right trigger on a valid cell to
-    build. Select a tower to show its range on both maps and to upgrade, repair or
-    sell. Right grip cancels a build; A closes overview.'
+  - "\u2022 Left stick: move. Right stick: turn.\n\u2022 B: jump; press again in
+    the air.\n\u2022 X: open/close overview. A: minimap."

@@ -32,6 +32,7 @@ namespace TowerDefence.Battlefield
         public int ActiveCount=>active.Count;
         public IEnumerable<NavalEnemy> ActiveEnemies=>active;
         public event Action<int> WaveCompleted;
+        public event Action EnemyDefeated;
         public event Action Changed;
         public bool TryStart()
         {
@@ -155,6 +156,7 @@ namespace TowerDefence.Battlefield
             {
                 Game.Session.Resources.AddMoney(enemy.Runtime.MoneyReward);Game.Session.Resources.AddExp(enemy.Runtime.ExpReward);
                 NavyEffectPool.Instance?.Play(NavyEffectId.Income,enemy.transform.position+Vector3.up*.5f);
+                EnemyDefeated?.Invoke();
             }
             Changed?.Invoke();TryComplete();
         }

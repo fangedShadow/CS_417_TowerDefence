@@ -15,9 +15,5 @@ MonoBehaviour:
   Id: PlaceFoundation
   Title: Navy foundations
   Pages:
-  - Choose a Navy foundation, point at a green ocean cell, and press the right trigger
-    to place it. Keep shipping lanes clear. Normal foundations have no range bonus;
-    medium gives 1.25x and high gives 1.75x. Right grip cancels without spending
-    Money.
-  - In physical mode the panel hides when you choose a build item. You can move while
-    placing. X opens the panel again.
+  - "\u2022 Build on an empty water cell.\n\u2022 Range: Normal \xD71 | Medium \xD71.25
+    | High \xD71.75.\n\u2022 Trigger: place. Grip: cancel."

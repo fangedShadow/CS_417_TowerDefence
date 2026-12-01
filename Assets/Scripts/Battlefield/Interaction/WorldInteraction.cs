@@ -62,8 +62,8 @@ namespace TowerDefence.Battlefield
             if ((MenuAction != null && MenuAction.action.WasPressedThisFrame()) ||
                 (Keyboard.current != null && (Keyboard.current.tabKey.wasPressedThisFrame || Keyboard.current.yKey.wasPressedThisFrame))) Panel.ToggleVisible();
             if ((SwitchTabAction != null && SwitchTabAction.action.WasPressedThisFrame()) ||
-                (Keyboard.current != null && Keyboard.current.xKey.wasPressedThisFrame)) Panel.ToggleCommander();
-            if(SecondaryMapAction!=null&&SecondaryMapAction.action.WasPressedThisFrame())Panel.Hud.ToggleCompact();
+                (Keyboard.current != null && Keyboard.current.xKey.wasPressedThisFrame)) Panel.HandleOverviewButton();
+            if((SecondaryMapAction!=null&&SecondaryMapAction.action.WasPressedThisFrame())||(Keyboard.current!=null&&Keyboard.current.mKey.wasPressedThisFrame))Panel.ToggleMinimap();
             if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && Preview.Entry != null) Preview.Rotate();
             if (CommanderOpen) return;
             bool xr = XRSettings.isDeviceActive;
@@ -86,6 +86,10 @@ namespace TowerDefence.Battlefield
         {
             // Player-only safety walls must not obstruct construction or selection rays.
             if (!Physics.Raycast(ray, out var hit, 250, ~(1 << 2 | 1 << 5 | 1 << 8 | 1 << 9), QueryTriggerInteraction.Collide)){SetHover(null);return;}
+            var pickup=hit.collider.GetComponentInParent<ResourcePickup>();
+            if(pickup!=null&&Preview.Entry==null){SetHover(null);if(pressed)pickup.TryCollect();return;}
+            if(pickup!=null&&Preview.Entry!=null)
+                if(!Physics.Raycast(ray,out hit,250,~(1<<2|1<<5|1<<8|1<<9),QueryTriggerInteraction.Ignore))return;
             SetHover(Preview.Entry==null?hit.collider.GetComponentInParent<PlacedStructure>():null);
             if (Preview.Entry != null)
             {
