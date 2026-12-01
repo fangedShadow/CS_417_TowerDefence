@@ -12,6 +12,9 @@ namespace TowerDefence.Battlefield
     [DefaultExecutionOrder(-100)]
     public sealed class PlayableNavyGame : MonoBehaviour
     {
+        public const string ArmyScenePath = "Assets/Scenes/Army/ArmyDefense.unity";
+        public bool ArmyStartAvailable => Application.CanStreamedLevelBeLoaded(ArmyScenePath);
+        private bool changingFactionScene;
         public NavyGameSettings Settings;
         public BattlefieldSession Session;
         public ConstructionController Construction;
@@ -45,15 +48,26 @@ namespace TowerDefence.Battlefield
         }
         public bool ChooseStartingFaction(Faction faction)
         {
-            if(State!=NavyGameState.FactionSelection||!Regions.GameplayImplemented(faction))return false;
+            if(State!=NavyGameState.FactionSelection||changingFactionScene)return false;
+            if(faction==Faction.Army)
+            {
+                if(!ArmyStartAvailable)return false;
+                changingFactionScene=true;
+                StartingFaction=faction;
+                SceneManager.LoadSceneAsync(ArmyScenePath,LoadSceneMode.Single);
+                return true;
+            }
+            if(!Regions.GameplayImplemented(faction))return false;
             StartingFaction=faction;Regions.Unlock(faction);Session.RegisterFaction(faction);SetState(NavyGameState.Tutorial);Tutorial.Begin();return true;
         }
         public void ShowFactionSelection()
         {
             var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
             popup.Present("Choose your starting faction",
-                "NAVY — PLAYABLE\nOcean + Main Base. Build foundations and naval defenses; defend against ship waves.\n\nARMY — UNAVAILABLE\nLeft Land + Center Land + Main Base. Towers and ground enemies are in development.\n\nSKY / AIR FORCE — UNAVAILABLE\nRight Land + Center Land + Main Base. Air gameplay is in development.",
-                "Navy — Play",()=>ChooseStartingFaction(Faction.Navy),"Army",null,"Sky / Air Force",null);
+                "NAVY — PLAYABLE\nOcean + Main Base. Build foundations and naval defenses; defend against ship waves.\n\n"+
+                (ArmyStartAvailable?"ARMY — PLAYABLE\nBuild, repair, and upgrade ground defenses through the Army command board.":"ARMY — UNAVAILABLE\nArmy defense scene is missing from the build.")+
+                "\n\nSKY / AIR FORCE — UNAVAILABLE\nRight Land + Center Land + Main Base. Air gameplay is in development.",
+                "Navy — Play",()=>ChooseStartingFaction(Faction.Navy),"Army — Play",ArmyStartAvailable?(Action)(()=>ChooseStartingFaction(Faction.Army)):null,"Sky / Air Force",null);
         }
         public void FinishTutorial(){if(State==NavyGameState.Tutorial&&Tutorial.Completed)SetState(NavyGameState.Preparation);}
         public void EnterWave(){SetState(NavyGameState.WaveActive);Panel.Tutorials.ReleaseGameControl();}

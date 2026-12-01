@@ -148,7 +148,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 131b4fbae57870b4b936a22f9187750e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.ArmyEnemyPreview
-  Spawner: {fileID: 1579394053}
+  Spawner: {fileID: 1341717308}
+  Viewer: {fileID: 0}
+  FollowEnemies: 1
 --- !u!4 &652837609
 Transform:
   m_ObjectHideFlags: 0
@@ -458,19 +460,7 @@ PrefabInstance:
     - {fileID: 3498335310032422811, guid: f8fa4fc9b9b8df408809bb7c950ae53a, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6903159745257277091, guid: f8fa4fc9b9b8df408809bb7c950ae53a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 2515208364452773333, guid: f8fa4fc9b9b8df408809bb7c950ae53a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 4635700621797149564, guid: f8fa4fc9b9b8df408809bb7c950ae53a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 6357982004052646402, guid: f8fa4fc9b9b8df408809bb7c950ae53a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f8fa4fc9b9b8df408809bb7c950ae53a, type: 3}
 --- !u!114 &1075922838 stripped
 MonoBehaviour:
@@ -483,7 +473,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 309a30f3a5fde0a49a099add1129ad6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.CenterBase
---- !u!1001 &1579394052
+--- !u!1001 &1341717307
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -544,10 +534,10 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 48f48bcf066f794428628e3b5965f143, type: 3}
---- !u!114 &1579394053 stripped
+--- !u!114 &1341717308 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7827471299605630267, guid: 48f48bcf066f794428628e3b5965f143, type: 3}
-  m_PrefabInstance: {fileID: 1579394052}
+  m_PrefabInstance: {fileID: 1341717307}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -657,7 +647,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1075922837}
-  - {fileID: 1579394052}
   - {fileID: 652837609}
   - {fileID: 1816034588}
   - {fileID: 907542330}
+  - {fileID: 1341717307}

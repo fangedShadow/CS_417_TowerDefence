@@ -111,6 +111,7 @@ namespace TowerDefence.Army.Tests
             Assert.That(spawner.ActiveCount, Is.EqualTo(1));
             spawner.Advance(1);
             Assert.That(spawner.ActiveCount, Is.EqualTo(1));
+            spawner.GetComponentInChildren<GroundEnemy>().Advance(1);
             spawner.Advance(1);
             Assert.That(spawner.ActiveCount, Is.EqualTo(2));
             spawner.Advance(100);
@@ -186,6 +187,61 @@ namespace TowerDefence.Army.Tests
             spawner.Objective = null;
             Assert.That(spawner.BeginWave(0, 1), Is.False);
             Assert.That(spawner.PendingCount, Is.Zero);
+        }
+
+        [Test]
+        public void FatalLeakCancelsWaveInsteadOfCompletingIt()
+        {
+            var spawner = Spawner(new PlayerResources());
+            int completions = 0;
+            spawner.WaveCompleted += () => completions++;
+            objective.Health.Initialize(1);
+            Assert.That(spawner.BeginWave(0, 1), Is.True);
+            spawner.Advance(.1f);
+            spawner.GetComponentInChildren<GroundEnemy>().Advance(100);
+            Assert.That(objective.Health.IsAlive, Is.False);
+            Assert.That(completions, Is.Zero);
+            Assert.That(spawner.Running, Is.False);
+        }
+
+        [Test]
+        public void BlockedEntranceWaitsForSlowedEnemyToMove()
+        {
+            var spawner = Spawner(new PlayerResources());
+            Assert.That(spawner.BeginWave(0, 2), Is.True);
+            spawner.Advance(.1f);
+            var first = spawner.GetComponentInChildren<GroundEnemy>();
+            first.Runtime.Effects.ApplySlow(first, 1, 100);
+            first.Advance(2);
+            spawner.Advance(2);
+            Assert.That(spawner.ActiveCount, Is.EqualTo(1));
+            Assert.That(spawner.PendingCount, Is.EqualTo(1));
+            first.Runtime.Effects.Clear();
+            first.Advance(2);
+            spawner.Advance(.1f);
+            Assert.That(spawner.ActiveCount, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void DisabledSpawnerAndInvalidTimingCannotStartWave()
+        {
+            var spawner = Spawner(new PlayerResources());
+            spawner.enabled = false;
+            Assert.That(spawner.BeginWave(0, 1), Is.False);
+            spawner.enabled = true;
+            spawner.SpawnInterval = float.NaN;
+            Assert.That(spawner.BeginWave(0, 1), Is.False);
+            spawner.SpawnInterval = 0;
+            Assert.That(spawner.BeginWave(0, 1), Is.False);
+        }
+
+        [Test]
+        public void DegenerateLaneCannotImmediatelyDamageBase()
+        {
+            var spawner = Spawner(new PlayerResources());
+            spawner.Waypoints[1].position = spawner.Waypoints[0].position;
+            Assert.That(spawner.BeginWave(0, 1), Is.False);
+            Assert.That(spawner.Running, Is.False);
         }
     }
 }

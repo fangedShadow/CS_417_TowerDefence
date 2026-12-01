@@ -634,6 +634,7 @@ GameObject:
   - component: {fileID: 791277301359298068}
   - component: {fileID: 4506008404278958508}
   - component: {fileID: 4621927311789352208}
+  - component: {fileID: 1753174523916878060}
   m_Layer: 0
   m_Name: Runner
   m_TagString: Untagged
@@ -766,6 +767,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1fc17bd437034748809de42bb0b3c28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemy
+  baseContactMargin: 1
+--- !u!114 &1753174523916878060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8094682558110299355}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85b30205f92dfd344948103c690ed4fb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemyAttack
+  ProjectilePrefab: {fileID: 3123363841718188411, guid: 2429a900058b7db4e8376e19f2c2198e, type: 3}
 --- !u!1 &8351683066782532584
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,0 +1,32 @@
+{
+    "Title": "Forward assault",
+    "Waves": [
+        {
+            "EnemyIndex": 1,
+            "RouteStartIndex": 16,
+            "Count": 5,
+            "Interval": 2.0,
+            "HealthMultiplier": 1.0,
+            "SpeedMultiplier": 1.2000000476837159,
+            "RewardMoney": 60
+        },
+        {
+            "EnemyIndex": 0,
+            "RouteStartIndex": 16,
+            "Count": 8,
+            "Interval": 2.0,
+            "HealthMultiplier": 1.2000000476837159,
+            "SpeedMultiplier": 1.0,
+            "RewardMoney": 60
+        },
+        {
+            "EnemyIndex": 2,
+            "RouteStartIndex": 16,
+            "Count": 4,
+            "Interval": 2.0,
+            "HealthMultiplier": 1.2000000476837159,
+            "SpeedMultiplier": 1.0,
+            "RewardMoney": 60
+        }
+    ]
+}

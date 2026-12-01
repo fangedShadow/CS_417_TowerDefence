@@ -21,8 +21,8 @@ MonoBehaviour:
   Armor: 0
   MovementSpeed: 4.2
   AttackDamage: 12
-  AttackRange: 4
-  AttackInterval: 1
+  AttackRange: 6
+  AttackInterval: 2
   ShotsPerAttack: 1
   BurstShotInterval: 0.1
   ShotDamageMultiplier: 1

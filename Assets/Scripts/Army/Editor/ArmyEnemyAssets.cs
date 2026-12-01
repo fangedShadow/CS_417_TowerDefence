@@ -60,9 +60,7 @@ namespace TowerDefence.Army.Editor
             foreach (var item in battlefield.GetComponentsInChildren<Transform>(true))
                 if (item.name.EndsWith("Locked") || item.name.StartsWith("LockedRegion")) item.gameObject.SetActive(false);
 
-            var points = integration.LeftGroundRoute.Select(t => t.position).ToList();
-            if ((points[points.Count - 1] - integration.LandEntry.position).sqrMagnitude > .01f)
-                points.Add(integration.LandEntry.position);
+            var points = GroundedRoute(integration);
             var laneRoot = new GameObject("ArmyGroundLane");
             var spawner = laneRoot.AddComponent<GroundEnemySpawner>();
             spawner.EnemyPrefabs = new[] { infantry, fast, vehicle };
@@ -121,6 +119,69 @@ namespace TowerDefence.Army.Editor
             // Reload the saved preview so generated screenshots cannot leave unsaved actors behind.
             EditorSceneManager.OpenScene(PreviewScene);
             Debug.Log("Army enemy assets and isolated preview created. Main scene and build settings unchanged.");
+        }
+
+        [MenuItem("Tower Defence/Army/Refit Preview Lane to Terrain")]
+        public static void RefitPreviewLane()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var scene = EditorSceneManager.OpenScene(PreviewScene);
+            var integration = Object.FindAnyObjectByType<BaseIntegration>();
+            var preview = Object.FindAnyObjectByType<ArmyEnemyPreview>();
+            var points = GroundedRoute(integration);
+            string path = Prefabs + "/ArmyGroundLane.prefab";
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var spawner = root.GetComponent<GroundEnemySpawner>();
+                foreach (var waypoint in spawner.Waypoints)
+                    if (waypoint != null) Object.DestroyImmediate(waypoint.gameObject);
+                spawner.Waypoints = points.Select((point, i) =>
+                {
+                    var waypoint = new GameObject("Waypoint_" + i.ToString("000")).transform;
+                    waypoint.SetParent(root.transform, false);
+                    waypoint.position = point;
+                    return waypoint;
+                }).ToArray();
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            if (preview.Spawner != null) Object.DestroyImmediate(preview.Spawner.gameObject);
+            var lane = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+            var replacement = lane.GetComponent<GroundEnemySpawner>();
+            replacement.Objective = integration.SharedBase;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(replacement);
+            preview.Spawner = replacement;
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("Army lane refitted to terrain. Shared battlefield and enemy stats were preserved.");
+        }
+
+        private static System.Collections.Generic.List<Vector3> GroundedRoute(BaseIntegration integration)
+        {
+            var source = integration.LeftGroundRoute.Select(t => t.position).ToList();
+            if ((source[source.Count - 1] - integration.LandEntry.position).sqrMagnitude > .01f)
+                source.Add(integration.LandEntry.position);
+            Physics.SyncTransforms();
+            var result = new System.Collections.Generic.List<Vector3>();
+            for (int i = 1; i < source.Count; i++)
+            {
+                int count = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(source[i - 1], source[i]) * 2));
+                for (int sample = 0; sample < count; sample++)
+                    result.Add(GroundPoint(Vector3.Lerp(source[i - 1], source[i], (float)sample / count)));
+            }
+            result.Add(GroundPoint(source[source.Count - 1]));
+            return result;
+        }
+
+        private static Vector3 GroundPoint(Vector3 point)
+        {
+            // Start below overhead bridges; only static floor geometry should lift the lane.
+            var hits = Physics.RaycastAll(point + Vector3.up * 1.5f, Vector3.down, 3,
+                ~(1 << 2 | 1 << 5 | 1 << 8 | 1 << 9), QueryTriggerInteraction.Ignore);
+            foreach (var hit in hits)
+                if (hit.collider.attachedRigidbody == null && hit.normal.y > .5f)
+                    point.y = Mathf.Max(point.y, hit.point.y + .2f);
+            return point;
         }
 
         private static GroundEnemy LoadEnemy(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(

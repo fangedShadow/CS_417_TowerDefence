@@ -586,6 +586,7 @@ GameObject:
   - component: {fileID: 2417458640890096933}
   - component: {fileID: 2932760418560248579}
   - component: {fileID: 3034235594260811665}
+  - component: {fileID: 8669113616920833742}
   m_Layer: 0
   m_Name: ArmoredVehicle
   m_TagString: Untagged
@@ -716,6 +717,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1fc17bd437034748809de42bb0b3c28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemy
+  baseContactMargin: 1
+--- !u!114 &8669113616920833742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7062809466654735399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85b30205f92dfd344948103c690ed4fb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemyAttack
+  ProjectilePrefab: {fileID: 3123363841718188411, guid: 2429a900058b7db4e8376e19f2c2198e, type: 3}
 --- !u!1 &8206672317027289645
 GameObject:
   m_ObjectHideFlags: 0

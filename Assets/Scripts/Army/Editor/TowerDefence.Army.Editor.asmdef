@@ -1,5 +1,5 @@
 {
   "name": "TowerDefence.Army.Editor",
-  "references": ["TowerDefence.Army", "TowerDefence.Shared", "TowerDefence.Battlefield"],
+  "references": ["TowerDefence.Army", "TowerDefence.Army.Integration", "TowerDefence.Shared", "TowerDefence.Battlefield", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.XR.CoreUtils"],
   "includePlatforms": ["Editor"]
 }

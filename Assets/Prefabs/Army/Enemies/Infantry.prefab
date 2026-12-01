@@ -724,6 +724,7 @@ GameObject:
   - component: {fileID: 4117298233421654861}
   - component: {fileID: 6450285738321524544}
   - component: {fileID: 1282762679650214443}
+  - component: {fileID: 3293897438377828604}
   m_Layer: 0
   m_Name: Infantry
   m_TagString: Untagged
@@ -856,6 +857,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1fc17bd437034748809de42bb0b3c28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemy
+  baseContactMargin: 1
+--- !u!114 &3293897438377828604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7511933868663908215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85b30205f92dfd344948103c690ed4fb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemyAttack
+  ProjectilePrefab: {fileID: 3123363841718188411, guid: 2429a900058b7db4e8376e19f2c2198e, type: 3}
 --- !u!1 &7576908657165836884
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,6 +1,6 @@
 {
   "name": "TowerDefence.Army.Tests",
-  "references": ["TowerDefence.Army", "TowerDefence.Shared"],
+  "references": ["TowerDefence.Army", "TowerDefence.Army.Integration", "TowerDefence.Shared", "TowerDefence.Battlefield", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.InputSystem", "Unity.XR.CoreUtils", "Unity.XR.Interaction.Toolkit"],
   "optionalUnityReferences": ["TestAssemblies"],
   "defineConstraints": ["UNITY_INCLUDE_TESTS"]
 }
