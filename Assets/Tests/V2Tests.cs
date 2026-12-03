@@ -636,28 +636,36 @@ namespace TowerDefence.Tests
                 var head=comfort.Viewer.transform;var headPosition=head.localPosition;var headRotation=head.localRotation;
                 var navigation=comfort.GetComponent<DesktopNavigation>();bool desktopEnabled=navigation.enabled;navigation.enabled=false;
                 var pose=head.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();bool tracked=pose.enabled;pose.enabled=false;
-                yield return new WaitForSecondsRealtime(.5f);var rigPosition=comfort.transform.position;var rigRotation=comfort.transform.rotation;
-                float yawAngle=0,pitchAngle=0;float until=Time.realtimeSinceStartup+.35f;
-                while(Time.realtimeSinceStartup<until){yawAngle+=90*Time.unscaledDeltaTime;head.localRotation=headRotation*Quaternion.Euler(0,yawAngle,0);yield return null;}
-                Assert.That(overlay.CueOffset.x,Is.LessThan(-.002f),$"Dots respond to headset yaw without stick movement; injected={yawAngle:0.##}, actual={Quaternion.Angle(headRotation,head.localRotation):0.##}, dt={Time.unscaledDeltaTime:0.000000}");
-                Assert.That(Quaternion.Angle(rigRotation,comfort.transform.rotation),Is.LessThan(.01f));
-                until=Time.realtimeSinceStartup+.35f;
-                while(Time.realtimeSinceStartup<until){pitchAngle-=90*Time.unscaledDeltaTime;head.localRotation=headRotation*Quaternion.Euler(pitchAngle,yawAngle,0);yield return null;}
-                Assert.That(overlay.CueOffset.y,Is.LessThan(-.002f),"Head pitch moves the cues vertically");
-                yield return new WaitForSecondsRealtime(.8f);Assert.That(overlay.CueOffset.magnitude,Is.LessThan(.001f),"Cues settle when the headset stops");
-                float translationResponse=0,distance=0;until=Time.realtimeSinceStartup+.35f;
-                while(Time.realtimeSinceStartup<until){distance+=.3f*Time.unscaledDeltaTime;head.localPosition=headPosition+Vector3.right*distance;yield return null;translationResponse=Mathf.Min(translationResponse,overlay.CueOffset.x);}
-                Assert.That(translationResponse,Is.LessThan(-.001f),"Physical head translation also drives the cues");
-                Assert.That(Vector3.ProjectOnPlane(comfort.transform.position-rigPosition,Vector3.up).magnitude,Is.LessThan(.02f));
-                head.localPosition+=Vector3.right;head.localRotation=headRotation*Quaternion.Euler(0,180,0);yield return new WaitForSecondsRealtime(.8f);
-                Assert.That(overlay.CueOffset.magnitude,Is.LessThan(.001f),"A tracking recenter does not create a large motion cue");
-                head.SetLocalPositionAndRotation(headPosition,headRotation);yield return new WaitForSecondsRealtime(.3f);pose.enabled=tracked;navigation.enabled=desktopEnabled;comfort.enabled=false;
-                overlay.SetCues(true,new Vector2(.2f,0),1,1);yield return null;yield return null;
+                comfort.enabled=false;overlay.SetCues(true);yield return null;yield return null;
+                Assert.That(overlay.transform.parent,Is.EqualTo(head.parent),"Dots belong to the real tracking frame, not the tracked camera");
+                var anchors=Enumerable.Range(0,overlay.DotCount).Select(overlay.AnchorInTrackingSpace).ToArray();
+                Vector3 WorldAnchor()=>overlay.transform.TransformPoint(anchors[0]);
+                var initial=comfort.Viewer.WorldToViewportPoint(WorldAnchor());
+                head.localRotation=headRotation*Quaternion.Euler(0,25,0);yield return null;
+                Assert.That(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).x,Is.LessThan(initial.x-.1f),"A real head turn changes the view of a fixed dot");
+                head.localRotation=headRotation*Quaternion.Euler(-20,0,0);yield return null;
+                Assert.That(Mathf.Abs(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).y-initial.y),Is.GreaterThan(.1f),"Physical pitch changes the viewing angle");
+                head.localRotation=headRotation;head.localPosition=headPosition+Vector3.right*.2f;yield return null;
+                Assert.That(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).x,Is.LessThan(initial.x-.01f),"Physical translation produces parallax");
+                yield return new WaitForSecondsRealtime(.3f);
+                for(int i=0;i<anchors.Length;i++)Assert.That(overlay.AnchorInTrackingSpace(i),Is.EqualTo(anchors[i]),"Dots never chase the headset or ease back to its view");
+                head.SetLocalPositionAndRotation(headPosition,headRotation);
+                var beforeTravel=comfort.Viewer.WorldToViewportPoint(WorldAnchor());
+                var body=comfort.Body;body.enabled=false;
+                comfort.transform.position+=new Vector3(4,0,-3);comfort.transform.rotation*=Quaternion.Euler(0,45,0);
+                yield return null;
+                Assert.That(Vector3.Distance(comfort.Viewer.WorldToViewportPoint(WorldAnchor()),beforeTravel),Is.LessThan(.0001f),"Virtual rig travel and turning leave the real-world rest frame unchanged");
+                body.enabled=true;
+                overlay.SetCues(false);overlay.SetCues(true);yield return null;
+                for(int i=0;i<anchors.Length;i++)Assert.That(overlay.AnchorInTrackingSpace(i),Is.EqualTo(anchors[i]),"Toggling dots preserves their tracking anchors");
                 Assert.That(overlay.CuesVisible,Is.True);Assert.That(overlay.DotCount,Is.EqualTo(12));
-                Assert.That(overlay.CueOffset.magnitude,Is.LessThanOrEqualTo(.0251f));
                 var mesh=overlay.GetComponent<MeshFilter>().sharedMesh;
                 Assert.That(mesh.vertexCount,Is.GreaterThan(0));
-                foreach(var vertex in mesh.vertices)Assert.That(Mathf.Abs(vertex.x)>.3f||Mathf.Abs(vertex.y)>.65f,Is.True,"Keep the centre clear");
+                foreach(var vertex in mesh.vertices)
+                {
+                    var projected=comfort.Viewer.WorldToViewportPoint(overlay.transform.TransformPoint(vertex));
+                    Assert.That(Mathf.Abs(projected.x*2-1)>.3f||Mathf.Abs(projected.y*2-1)>.65f,Is.True,"The initial rest frame leaves the centre clear");
+                }
                 Assert.That(mesh.colors32.Any(c=>c.b>c.g&&c.g>c.r&&c.a>0),Is.True,"Light-blue cues");
                 var view=comfort.Viewer;int width=Mathf.RoundToInt(800*view.aspect);
                 var target=new RenderTexture(width,800,24);var pixels=new Texture2D(width,800,TextureFormat.RGB24,false);
@@ -672,9 +680,10 @@ namespace TowerDefence.Tests
                 }
                 finally
                 {overlay.gameObject.layer=layer;view.cullingMask=mask;view.clearFlags=clear;view.backgroundColor=background;RenderTexture.active=previous;Object.Destroy(target);Object.Destroy(pixels);}
-                overlay.SetCues(false,Vector2.zero,0,1);overlay.SetFade(1);yield return null;yield return null;
+                overlay.SetCues(false);overlay.SetFade(1);yield return null;yield return null;
                 Assert.That(overlay.CuesVisible,Is.False);Assert.That(mesh.colors32.All(c=>c.a==255&&c.r==0&&c.g==0&&c.b==0),Is.True,"Fade still covers the view with dots off");
                 overlay.SetFade(0);yield return null;Assert.That(mesh.vertexCount,Is.Zero);
+                pose.enabled=tracked;navigation.enabled=desktopEnabled;
             }
         }
 
