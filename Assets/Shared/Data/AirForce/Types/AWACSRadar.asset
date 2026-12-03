@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e59c6ee74980ff42b9274d39b05fce4, type: 3}
+  m_Name: AWACSRadar
+  m_EditorClassIdentifier: TowerDefence.AirForce::TowerDefence.AirForce.AirTowerType
+  Id: radar
+  DisplayName: AWACS Radar
+  Description: Boosts nearby damage, range and fire rate; EMP pulse slows aircraft.
+  Category: 2
+  AccentColor: {r: 1, g: 0.85, b: 0.3, a: 1}
+  Levels:
+  - Prefab: {fileID: 4112612360987508143, guid: 49efe321f6818f94a93d46c666c2a76d, type: 3}
+    RequiredExp: 150
+  - Prefab: {fileID: 7480105856186342427, guid: 0e521ae886c1f6a4a8c56b71102494e5, type: 3}
+    RequiredExp: 220
+  - Prefab: {fileID: 420039878056434782, guid: 3170c1e4714440d47a0adbf352d870f3, type: 3}
+    RequiredExp: 360
+  - Prefab: {fileID: 5055079188852210181, guid: bbb7500c897fbc245a76355a1ff38088, type: 3}
+    RequiredExp: 600

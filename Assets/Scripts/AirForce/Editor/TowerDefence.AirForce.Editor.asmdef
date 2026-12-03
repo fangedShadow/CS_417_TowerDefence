@@ -1,0 +1,13 @@
+{
+  "name": "TowerDefence.AirForce.Editor",
+  "rootNamespace": "TowerDefence.AirForce.EditorTools",
+  "references": [
+    "TowerDefence.AirForce",
+    "TowerDefence.Shared",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}
