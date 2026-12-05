@@ -441,10 +441,10 @@ namespace TowerDefence.Army
                 cards[i].interactable = Game.CanManage && eligible;
             }
             var placed = Game.Construction.Selected;
-            bool inspected = placed != null && placed.Alive;
+            bool inspected = placed != null && placed.Selectable;
             catalogGroup.SetActive(!inspected); inspectionGroup.SetActive(inspected);
             selected.text = $"PAD {Game.SelectedPad + 1}/{Game.BuildPads.Length}\n";
-            if (placed != null && placed.Alive)
+            if (inspected)
             {
                 var tower = placed.Runtime;
                 selected.text = $"{placed.Definition.DisplayName} L{placed.TierIndex + 1}\n";
@@ -453,13 +453,17 @@ namespace TowerDefence.Army
                 selected.text += field != null ? $"Medical stock {field.MedicalSupplies:0}\nHealing pulse {field.HealingRemaining:0.0}s" : depot != null ? $"Supply stock {depot.SupplyAmount:0}\nIncome {depot.ProductionRemaining:0.0}s / transfer {depot.TransferRemaining:0.0}s" : $"Damage {tower.Damage:0} / Range {tower.AttackRange:0.0}m\nCooldown {tower.FireCooldown:0.0}s";
                 var nextTier = placed.TierIndex + 1 < placed.Definition.Tiers.Length ? placed.Definition.Tiers[placed.TierIndex + 1] : null;
                 selected.text += nextTier != null ? Game.Session.RankNumberFor(placed.Definition.Faction) < nextTier.RequiredRank ? "\nUpgrade: Requires rank " + nextTier.RequiredRank : $"\nUpgrade {nextTier.IndividualMoneyCost} Money + {nextTier.IndividualPointCost} Point" : "\nMaximum level";
-                selected.text += $"\nRepair {tower.Stats.RepairCost} / Sell {tower.Stats.SellValue} Money";
+                if (placed.RecoverableWreck)
+                    selected.text = $"{placed.Definition.DisplayName} L{placed.TierIndex + 1} / WRECK\nHealth 0/{tower.Health.MaxHealth:0}\nInactive — repair to restore service.\nRepair {tower.Stats.RepairCost} Money\nClear wreck: no refund";
+                else selected.text += $"\nRepair {tower.Stats.RepairCost} / Sell {tower.Stats.SellValue} Money";
                 float radius = tower.GetComponent<ArmyWeapon>() != null ? tower.AttackRange : tower.SupportRange;
-                range.enabled = true;
+                range.enabled = placed.Alive;
                 for (int i = 0; i < 65; i++) { float angle = i * Mathf.PI * 2 / 64; range.SetPosition(i, placed.transform.position + new Vector3(Mathf.Cos(angle) * radius, .25f, Mathf.Sin(angle) * radius)); }
             }
             else { selected.text += "EMPTY — choose a tower to build.\nWeapons cover enemies inside their range.\nKeep support towers near the firing line."; range.enabled = false; }
-            for (int i = 0; i < management.Count; i++) management[i].interactable = Game.CanManage && placed != null && placed.Alive;
+            for (int i = 0; i < management.Count; i++) management[i].interactable = Game.CanManage && inspected;
+            management[1].GetComponentInChildren<Text>().text = inspected && placed.RecoverableWreck ? "Restore" : "Repair";
+            management[2].GetComponentInChildren<Text>().text = inspected && placed.RecoverableWreck ? "Clear" : "Sell";
             management[0].interactable = Game.CanManage && Game.Construction.IndividualUpgradeReason(placed, out _);
             management[1].interactable &= inspected && placed.Runtime.CurrentHealth < placed.Runtime.Health.MaxHealth && resources.Money >= placed.Runtime.Stats.RepairCost;
             bool placing = Workflow.Preview.Entry != null;
@@ -479,7 +483,7 @@ namespace TowerDefence.Army
                 tutorialNext.GetComponentInChildren<Text>().text = Game.Tutorial.RequiresBuild ? "Choose a defense" : Game.Tutorial.StepIndex + 1 == Game.Tutorial.StepCount ? ArmyUx.FinishTutorial : ArmyUx.Next;
             }
             salePrompt.SetActive(Workflow.SalePending);
-            if (Workflow.SalePending) saleText.text = "Sell " + Workflow.PendingSale.Definition.DisplayName + "?\n\nRefund: " + Workflow.PendingSale.Runtime.Stats.SellValue + " Money.\nThe selected structure will be removed.";
+            if (Workflow.SalePending) saleText.text = (Workflow.PendingSale.RecoverableWreck ? "Clear wreck: " : "Sell ") + Workflow.PendingSale.Definition.DisplayName + "?\n\nRefund: " + (Workflow.PendingSale.RecoverableWreck ? 0 : Workflow.PendingSale.Runtime.Stats.SellValue) + " Money.\nThe selected structure will be removed.";
             bool choice = Game.AwaitingFactionChoice, final = Game.AwaitingFinalUnlock;
             factionPrompt.SetActive(choice || final);
             navyUnlock.gameObject.SetActive(choice); skyUnlock.gameObject.SetActive(choice); confirmUnlock.gameObject.SetActive(final);

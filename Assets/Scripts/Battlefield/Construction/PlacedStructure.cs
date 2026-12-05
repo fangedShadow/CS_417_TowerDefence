@@ -16,6 +16,8 @@ namespace TowerDefence.Battlefield
         private bool retired;
         public HealthBarView HealthBar {get;private set;}
         public bool Alive => !retired && Runtime != null && Runtime.Health != null && Runtime.Health.IsAlive;
+        public bool RecoverableWreck => !retired && Runtime != null && Runtime.Health != null && !Runtime.Health.IsAlive && Runtime.Health.RepairableAfterDeath;
+        public bool Selectable => Alive || RecoverableWreck;
         public void Bind(ConstructionController controller, ConstructionDefinition definition, int tier, GridCell cell, TowerRuntime runtime)
         {
             owner = controller; Definition = definition; TierIndex = tier; Cell = cell; Runtime = runtime;
@@ -35,7 +37,7 @@ namespace TowerDefence.Battlefield
                 HealthBar.Bind(Runtime.Health,panel!=null?panel.Interaction.PhysicalCamera:Camera.main,panel);
             }
         }
-        private void OnDied() { if (!retired && owner != null) owner.StructureDestroyed(this); }
+        private void OnDied() { if (!retired && owner != null && !RecoverableWreck) owner.StructureDestroyed(this); }
         private void OnDamaged(DamageInfo damage) { if (owner != null) owner.Session.NotifyChanged(); }
         public void Retire()
         {

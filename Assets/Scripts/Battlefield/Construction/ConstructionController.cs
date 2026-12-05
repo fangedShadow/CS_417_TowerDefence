@@ -141,6 +141,7 @@ namespace TowerDefence.Battlefield
         public bool IndividualUpgradeReason(PlacedStructure target, out string reason)
         {
             if(!CanManage(out reason))return false;
+            if (target != null && target.RecoverableWreck) { reason = "Repair this wreck before upgrading"; return false; }
             if (target == null || !target.Alive) { reason = "Select a surviving structure"; return false; }
             int next = target.TierIndex + 1;
             if (next >= target.Definition.Tiers.Length) { reason = "Maximum upgrade reached"; return false; }
@@ -187,7 +188,7 @@ namespace TowerDefence.Battlefield
         {
             if(!CanManage(out reason))return Fail(reason);
             if (busy) { reason = "Please wait"; return false; }
-            if (target == null || !target.Alive) { reason = "Select a surviving structure"; return Fail(reason); }
+            if (target == null || !target.Selectable) { reason = "Select a surviving structure"; return Fail(reason); }
             var health = target.Runtime.Health;
             if (health.CurrentHealth >= health.MaxHealth) { reason = "Health is already full"; return Fail(reason); }
             busy = true;
@@ -205,13 +206,13 @@ namespace TowerDefence.Battlefield
         {
             if(!CanManage(out reason))return Fail(reason);
             if (busy) { reason = "Please wait"; return false; }
-            if (target == null || !target.Alive) { reason = "Select a surviving structure"; return Fail(reason); }
+            if (target == null || !target.Selectable) { reason = "Select a surviving structure"; return Fail(reason); }
             if (target.Definition.IsFoundation && target.Cell.Structure != null)
             { reason = "Sell the mounted tower before its foundation"; return Fail(reason); }
             busy = true;
             try
             {
-                int refund = target.Runtime.Stats.SellValue;
+                int refund = target.RecoverableWreck ? 0 : target.Runtime.Stats.SellValue;
                 Clear(target); target.Retire(); Destroy(target.gameObject);
                 Session.Resources.AddMoney(refund); Select(null); Session.NotifyChanged();
                 reason = "Sold for " + refund + " Money"; Feedback?.Invoke(reason, true);

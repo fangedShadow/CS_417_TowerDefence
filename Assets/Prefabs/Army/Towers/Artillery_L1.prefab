@@ -260,7 +260,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a42493b52881d96459a79cad052869bc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemyHealthBar
   Health: {fileID: 8823418077298864101}
   Fill: {fileID: 8411943958202911302}
@@ -1157,6 +1157,7 @@ GameObject:
   - component: {fileID: 8823418077298864101}
   - component: {fileID: 7881246993489506079}
   - component: {fileID: 2882489870087384097}
+  - component: {fileID: 614132081486828307}
   m_Layer: 0
   m_Name: Artillery_L1
   m_TagString: Untagged
@@ -1212,9 +1213,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 39a76636dcf5c93ec81cbff2f2df3562, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.CombatHealth
   destroyOnDeath: 1
+  repairableAfterDeath: 1
   currentHealth: 0
   maxHealth: 100
 --- !u!114 &7881246993489506079
@@ -1227,7 +1229,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e9a358bfb15ecbf53aa7e2bc59b54090, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.TowerRuntime
   stats: {fileID: 11400000, guid: bc30005494672d044a94c62a167be88b, type: 2}
   upgrade: {fileID: 11400000, guid: 83fcf7003fb4bcc4fa13c9182f50473d, type: 2}
@@ -1243,11 +1245,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45af047f1fc268144a294d5d82f43d4d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.ArmyWeapon
   ProjectilePrefab: {fileID: 3544268571671920916, guid: 9c51cae39b7381e40ac23fa84577d7b8, type: 3}
   Muzzle: {fileID: 8708422073016022075}
   Turret: {fileID: 5475411108879133936}
+--- !u!114 &614132081486828307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7987113949665575508}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90199a106425abe419a6ef59f90ad019, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.ArmyTowerWreck
 --- !u!1 &8305186555519626040
 GameObject:
   m_ObjectHideFlags: 0

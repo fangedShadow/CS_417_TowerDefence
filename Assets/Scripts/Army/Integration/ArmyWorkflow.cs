@@ -17,7 +17,7 @@ namespace TowerDefence.Army
         public InputActionReference SelectAction, CancelAction, MenuAction, CommanderAction, SecondaryMapAction, JumpAction;
         public NearFarInteractor RightNearFar;
         public PlacedStructure PendingSale { get; private set; }
-        public bool SalePending => PendingSale != null && PendingSale.Alive;
+        public bool SalePending => PendingSale != null && PendingSale.Selectable;
         public string Feedback { get; private set; }
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
         private void Start()
@@ -47,7 +47,7 @@ namespace TowerDefence.Army
         public bool ConfirmSale()
         {
             var target = PendingSale; PendingSale = null;
-            if (target == null || !target.Alive || Game.Construction.Selected != target || !Game.CanManage) return false;
+            if (target == null || !target.Selectable || Game.Construction.Selected != target || !Game.CanManage) return false;
             return Game.Sell(out _);
         }
         public void CancelSale() => PendingSale = null;

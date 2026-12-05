@@ -640,6 +640,7 @@ GameObject:
   - component: {fileID: 4157696939722517506}
   - component: {fileID: 1121265153677963413}
   - component: {fileID: 5636113746339191279}
+  - component: {fileID: 4532712473683000592}
   m_Layer: 0
   m_Name: FieldStation_L1
   m_TagString: Untagged
@@ -698,6 +699,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.CombatHealth
   destroyOnDeath: 1
+  repairableAfterDeath: 1
   currentHealth: 0
   maxHealth: 100
 --- !u!114 &1121265153677963413
@@ -730,6 +732,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.ArmyFieldStation
   HealingAmount: 12
   HealingInterval: 1.5
+--- !u!114 &4532712473683000592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5158040205287965945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90199a106425abe419a6ef59f90ad019, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.ArmyTowerWreck
 --- !u!1 &6243274684712338021
 GameObject:
   m_ObjectHideFlags: 0

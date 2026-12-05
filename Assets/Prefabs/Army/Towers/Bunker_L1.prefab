@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8194848318701733290}
   - component: {fileID: 5520579212919330265}
   - component: {fileID: 4785225806643008950}
+  - component: {fileID: 2419018072010914570}
   m_Layer: 0
   m_Name: Bunker_L1
   m_TagString: Untagged
@@ -68,9 +69,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 39a76636dcf5c93ec81cbff2f2df3562, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.CombatHealth
   destroyOnDeath: 1
+  repairableAfterDeath: 1
   currentHealth: 0
   maxHealth: 100
 --- !u!114 &5520579212919330265
@@ -83,7 +85,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e9a358bfb15ecbf53aa7e2bc59b54090, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.TowerRuntime
   stats: {fileID: 11400000, guid: 85e0b4f02515f9c4684e947ce51136fb, type: 2}
   upgrade: {fileID: 11400000, guid: faeb390e3d67f4c44a3ac05f8640f2e0, type: 2}
@@ -99,11 +101,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 45af047f1fc268144a294d5d82f43d4d, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.ArmyWeapon
   ProjectilePrefab: {fileID: 1682750828848850468, guid: c954c92e0a85b45479fc5a85b3ac0bf3, type: 3}
   Muzzle: {fileID: 9149403508425621166}
   Turret: {fileID: 7395144201862596899}
+--- !u!114 &2419018072010914570
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 537462687188913684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90199a106425abe419a6ef59f90ad019, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.ArmyTowerWreck
 --- !u!1 &1400079524827395818
 GameObject:
   m_ObjectHideFlags: 0
@@ -274,7 +288,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a42493b52881d96459a79cad052869bc, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TowerDefence.Army::TowerDefence.Army.GroundEnemyHealthBar
   Health: {fileID: 8194848318701733290}
   Fill: {fileID: 6335555110081823943}

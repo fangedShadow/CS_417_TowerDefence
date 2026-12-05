@@ -133,6 +133,7 @@ namespace TowerDefence.Army.Editor
             ArmyConsistencyAssets.Apply();
             ArmyTurretModels.Install();
             ArmySupportModels.Install();
+            ArmyWreckAssets.Install();
             Debug.Log("Army defense assets built: 4 structures x 2 levels, 3 projectiles, 2 JSON encounters, " + definitions.Count + " build pads.");
         }
 
