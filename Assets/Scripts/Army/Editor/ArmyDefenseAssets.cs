@@ -23,9 +23,9 @@ namespace TowerDefence.Army.Editor
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             foreach (var path in new[] { Root + "/Towers", Root + "/Projectiles", Data + "/Towers", Data + "/Construction", Data + "/Encounters" }) Directory.CreateDirectory(path);
             AssetDatabase.Refresh();
-            var friendly = Material("ArmyOlive", new Color(.23f, .34f, .18f));
+            var friendly = Material("TurretOlive", new Color(.29f, .36f, .19f));
             var trim = Material("ArmyBlue", new Color(.1f, .6f, .8f));
-            var medical = Material("ArmyMedical", new Color(.8f, .85f, .78f));
+            var medical = Material("SupportIvory", new Color(.77f, .80f, .69f));
             var amber = Material("ArmyAmber", new Color(.9f, .6f, .1f));
             var dark = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/Dark.mat");
             Projectile<ArmyRound>("BunkerRound", trim, .12f);
@@ -56,7 +56,7 @@ namespace TowerDefence.Army.Editor
             Charts();
             AssetDatabase.SaveAssets();
 
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/Army/ArmyEnemyPreview.unity");
+            var scene = EditorSceneManager.OpenScene("Assets/Development/Army/Scenes/ArmyEnemyPreview.unity");
             var preview = Object.FindAnyObjectByType<ArmyEnemyPreview>();
             var spawner = preview.Spawner;
             var baseSettings = new SerializedObject(spawner.Objective);
@@ -121,7 +121,7 @@ namespace TowerDefence.Army.Editor
             }
             game.EncounterChart = AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "/Encounters/Standard.json");
             game.AvailableCharts = new[] { game.EncounterChart, AssetDatabase.LoadAssetAtPath<TextAsset>(Data + "/Encounters/Fast.json") };
-            var view = root.AddComponent<ArmyDefenseView>(); view.Game = game; view.Viewer = camera;
+            var board = root.AddComponent<ArmyCommandBoard>(); board.Game = game; board.MapCamera = camera;
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             // Keep Main first. This makes restart work in an exported Army build as well as the editor.
@@ -132,6 +132,7 @@ namespace TowerDefence.Army.Editor
             ArmyCampaignAssets.UpdateScene();
             ArmyConsistencyAssets.Apply();
             ArmyTurretModels.Install();
+            ArmySupportModels.Install();
             Debug.Log("Army defense assets built: 4 structures x 2 levels, 3 projectiles, 2 JSON encounters, " + definitions.Count + " build pads.");
         }
 

@@ -80,7 +80,7 @@ namespace TowerDefence.Army
             text.fontSize = 6 * TextScale; text.alignment = TextAlignmentOptions.Center;
             text.rectTransform.sizeDelta = new Vector2(30, 5);
             text.color = good ? Color.cyan : Color.yellow;
-            var camera = GetComponent<ArmyCommandBoard>()?.ActiveWorldCamera ?? GetComponent<ArmyDefenseView>()?.Viewer;
+            var camera = GetComponent<ArmyCommandBoard>()?.ActiveWorldCamera;
             for (float time = 0; time < 1.8f; time += Time.deltaTime)
             {
                 float progress = Mathf.Clamp01(time / 1.8f);

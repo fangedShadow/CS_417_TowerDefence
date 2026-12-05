@@ -47,7 +47,7 @@ namespace TowerDefence.Army.Tests
         [UnityTest] public IEnumerator CommandBoardUsesRealButtonsAndSelectableRenderedMap()
         {
             Assert.That(board.Ready, Is.True);
-            Assert.That(game.GetComponent<ArmyDefenseView>().enabled, Is.False);
+            Assert.That(board.MapCamera, Is.Not.Null);
             Assert.That(EventSystem.current, Is.Not.Null);
             Assert.That(board.MapCamera.targetTexture, Is.Not.Null);
             Assert.That(board.RigPrefab, Is.Not.Null);

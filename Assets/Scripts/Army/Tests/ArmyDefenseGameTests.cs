@@ -100,7 +100,7 @@ namespace TowerDefence.Army.Tests
         private void CaptureDefense()
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
-            var camera = game.GetComponent<ArmyDefenseView>().Viewer;
+            var camera = game.GetComponent<ArmyCommandBoard>().MapCamera;
             Vector3 point = game.Construction.Grid.World(game.Construction.Grid.Get(game.BuildPads[0]));
             camera.transform.position = point + new Vector3(3, 18, -10);
             camera.transform.LookAt(point);

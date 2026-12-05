@@ -22481,7 +22481,6 @@ GameObject:
   - component: {fileID: 1862695900}
   - component: {fileID: 1862695899}
   - component: {fileID: 1862695898}
-  - component: {fileID: 1862695901}
   - component: {fileID: 1862695904}
   - component: {fileID: 1862695903}
   - component: {fileID: 1862695905}
@@ -22897,20 +22896,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 816d9503fa22a6146a8f5b51043f654b, type: 2}
   - {fileID: 11400000, guid: d376295ed97d1fc4f9b70ab26e483435, type: 2}
   - {fileID: 11400000, guid: 125581c303e6e9a4993f1270b277a9ae, type: 2}
---- !u!114 &1862695901
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1862695896}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 91abc82a780a8fd41afa6c0031a87dff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: TowerDefence.Army.Integration::TowerDefence.Army.ArmyDefenseView
-  Game: {fileID: 1862695897}
-  Viewer: {fileID: 907542329}
 --- !u!4 &1862695902
 Transform:
   m_ObjectHideFlags: 0

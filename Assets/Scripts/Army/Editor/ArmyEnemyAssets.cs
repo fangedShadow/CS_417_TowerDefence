@@ -14,13 +14,13 @@ namespace TowerDefence.Army.Editor
         private const string Prefabs = "Assets/Prefabs/Army";
         private const string Data = "Assets/Shared/Data/Army/Enemies";
         private const string Materials = "Assets/Prefabs/Army/Materials";
-        private const string PreviewScene = "Assets/Scenes/Army/ArmyEnemyPreview.unity";
+        private const string PreviewScene = "Assets/Development/Army/Scenes/ArmyEnemyPreview.unity";
 
         [MenuItem("Tower Defence/Army/Rebuild Enemy Assets and Preview")]
         public static void Build()
         {
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            foreach (var path in new[] { Prefabs + "/Enemies", Data, Materials, "Assets/Scenes/Army" })
+            foreach (var path in new[] { Prefabs + "/Enemies", Data, Materials, Prefabs + "/Lanes", "Assets/Development/Army/Scenes" })
                 Directory.CreateDirectory(path);
             AssetDatabase.Refresh();
 
@@ -72,9 +72,9 @@ namespace TowerDefence.Army.Editor
                 go.transform.position = point;
                 return go.transform;
             }).ToArray();
-            PrefabUtility.SaveAsPrefabAsset(laneRoot, Prefabs + "/ArmyGroundLane.prefab");
+            PrefabUtility.SaveAsPrefabAsset(laneRoot, Prefabs + "/Lanes/ArmyGroundLane.prefab");
             Object.DestroyImmediate(laneRoot);
-            var lane = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/ArmyGroundLane.prefab"));
+            var lane = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/Lanes/ArmyGroundLane.prefab"));
             spawner = lane.GetComponent<GroundEnemySpawner>();
             spawner.Objective = integration.SharedBase;
             PrefabUtility.RecordPrefabInstancePropertyModifications(spawner);
@@ -129,7 +129,7 @@ namespace TowerDefence.Army.Editor
             var integration = Object.FindAnyObjectByType<BaseIntegration>();
             var preview = Object.FindAnyObjectByType<ArmyEnemyPreview>();
             var points = GroundedRoute(integration);
-            string path = Prefabs + "/ArmyGroundLane.prefab";
+            string path = Prefabs + "/Lanes/ArmyGroundLane.prefab";
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {

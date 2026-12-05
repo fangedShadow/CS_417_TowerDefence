@@ -75,8 +75,7 @@ namespace TowerDefence.Army
         private void Start()
         {
             Game.Initialize();
-            if (MapCamera == null) MapCamera = GetComponent<ArmyDefenseView>().Viewer;
-            var legacy = GetComponent<ArmyDefenseView>(); if (legacy != null) legacy.enabled = false;
+            if (MapCamera == null) throw new InvalidOperationException("Army command board requires its tactical camera.");
             CreateBoard();
             EnsureRig();
             SetCommander(false);

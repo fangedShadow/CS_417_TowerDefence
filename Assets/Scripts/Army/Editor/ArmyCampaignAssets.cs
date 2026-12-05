@@ -133,7 +133,7 @@ namespace TowerDefence.Army.Editor
         }
         private static Mesh CornerMesh()
         {
-            const string path = "Assets/Prefabs/Army/ArmySiteCorners.asset";
+            const string path = "Assets/Prefabs/Army/Models/Environment/ArmySiteCorners.asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh != null) return mesh;
             var cube = GameObject.CreatePrimitive(PrimitiveType.Cube); var source = cube.GetComponent<MeshFilter>().sharedMesh;

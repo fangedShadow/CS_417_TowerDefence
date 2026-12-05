@@ -20,6 +20,7 @@ namespace TowerDefence.Army.Editor
         {
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             const string root = "Assets/Prefabs/Army";
+            Directory.CreateDirectory(root + "/Loot");
             Directory.CreateDirectory("Assets/Shared/Data/Army/Audio"); AssetDatabase.Refresh();
             var mixer = CreateMixer();
             var scene = EditorSceneManager.OpenScene(ArmyDefenseAssets.ScenePath);
@@ -32,7 +33,8 @@ namespace TowerDefence.Army.Editor
                 feedback.InterfaceGroup = mixer.FindMatchingGroups("Alerts").First();
             }
             var board = game.GetComponent<ArmyCommandBoard>() ?? game.gameObject.AddComponent<ArmyCommandBoard>();
-            board.Game = game; board.Feedback = feedback; board.MapCamera = game.GetComponent<ArmyDefenseView>().Viewer;
+            board.Game = game; board.Feedback = feedback;
+            if (board.MapCamera == null) board.MapCamera = Camera.main;
             board.RigPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Shared/Battlefield/BattlefieldPlayerRig.prefab");
             board.Font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Shared/Data/Army/Fonts/SourceCodePro-Regular.ttf");
             board.SimpleFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/TextMesh Pro/Fonts/LiberationSans.ttf");
@@ -43,8 +45,8 @@ namespace TowerDefence.Army.Editor
             Object.DestroyImmediate(salvage.GetComponent<Collider>());
             salvage.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(root + "/Materials/ArmyAmber.mat");
             salvage.AddComponent<ArmyLoot>();
-            PrefabUtility.SaveAsPrefabAsset(salvage, root + "/ArmySalvage.prefab"); Object.DestroyImmediate(salvage);
-            game.LootPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(root + "/ArmySalvage.prefab").GetComponent<ArmyLoot>();
+            PrefabUtility.SaveAsPrefabAsset(salvage, root + "/Loot/ArmySalvage.prefab"); Object.DestroyImmediate(salvage);
+            game.LootPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(root + "/Loot/ArmySalvage.prefab").GetComponent<ArmyLoot>();
             var artillery = AssetDatabase.LoadAssetAtPath<TowerStatsData>("Assets/Shared/Data/Army/Towers/Artillery_L2.asset");
             artillery.PoisonDamage = 4; artillery.PoisonDuration = 3; artillery.PoisonTickInterval = 1; EditorUtility.SetDirty(artillery);
             EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();

@@ -290,10 +290,9 @@ namespace TowerDefence.Army
         }
         private void BindHealthBars(GameObject actor)
         {
-            var view = GetComponent<ArmyDefenseView>();
-            if (view == null || view.Viewer == null) return;
             var board = GetComponent<ArmyCommandBoard>();
-            foreach (var bar in actor.GetComponentsInChildren<GroundEnemyHealthBar>(true)) bar.Viewer = board != null ? board.ActiveWorldCamera : view.Viewer;
+            if (board == null) return;
+            foreach (var bar in actor.GetComponentsInChildren<GroundEnemyHealthBar>(true)) bar.Viewer = board.ActiveWorldCamera;
         }
         private void ClearProjectiles()
         {
