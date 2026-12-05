@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f0e3f019bda038a6ac5b9119109ba, type: 3}
+  m_Name: Sky_AWACSRadar_L4
+  m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.TowerStatsData
+  TowerId: Sky_AWACSRadar_L4
+  Faction: 2
+  Kind: 3
+  Category: 2
+  UpgradeLevel: 4
+  MaxHealth: 350
+  Armor: 12
+  Damage: 0
+  AttackRange: 13
+  AttackInterval: 1
+  BarrelShotInterval: 0
+  Targets: 4
+  ProjectileSpeed: 15
+  ProjectileSize: 1
+  SplashRadius: 0
+  ArmorPenetration: 0
+  WaveWidth: 5
+  WaveRange: 18
+  AbilityCooldown: 3.6
+  PurchaseCost: 150
+  UpgradeCost: 0
+  SellValue: 486
+  RepairCost: 60
+  SlowStrength: 0.45
+  SlowDuration: 3
+  PoisonDamage: 0
+  PoisonDuration: 0
+  PoisonTickInterval: 1
+  BuffStrength: 0.38
+  SupportRange: 12.5
+  ResourceGenerationAmount: 25
+  ResourceExpGenerationAmount: 0
+  ResourceUpgradePointGenerationAmount: 0
+  ResourceGenerationInterval: 10

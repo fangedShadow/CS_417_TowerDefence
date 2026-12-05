@@ -14,6 +14,9 @@ namespace TowerDefence.Battlefield
     {
         public const string ArmyScenePath = "Assets/Scenes/Army/ArmyDefense.unity";
         public bool ArmyStartAvailable => Application.CanStreamedLevelBeLoaded(ArmyScenePath);
+        public const string AirForceScenePath = "Assets/Scenes/AirForce.unity";
+        public bool AirForceStartAvailable => Application.CanStreamedLevelBeLoaded(AirForceScenePath);
+        public bool CanStartFaction(Faction faction) => faction==Faction.Army?ArmyStartAvailable:faction==Faction.Sky?AirForceStartAvailable:Regions.GameplayImplemented(faction);
         private bool changingFactionScene;
         public NavyGameSettings Settings;
         public BattlefieldSession Session;
@@ -24,6 +27,8 @@ namespace TowerDefence.Battlefield
         public NavyOnboarding Tutorial;
         public NavyGameView View;
         public BaseIntegration Base;
+        public NavyPickupManager Pickups;
+        public NavyAchievements Achievements;
         public NavyGameState State {get;private set;}=NavyGameState.Initializing;
         public Faction? StartingFaction {get;private set;}
         public bool CanManage=>State==NavyGameState.Tutorial||State==NavyGameState.Preparation||State==NavyGameState.WaveActive||State==NavyGameState.WaveCompleted;
@@ -49,12 +54,12 @@ namespace TowerDefence.Battlefield
         public bool ChooseStartingFaction(Faction faction)
         {
             if(State!=NavyGameState.FactionSelection||changingFactionScene)return false;
-            if(faction==Faction.Army)
+            if(faction==Faction.Army||faction==Faction.Sky)
             {
-                if(!ArmyStartAvailable)return false;
+                if(!CanStartFaction(faction))return false;
                 changingFactionScene=true;
                 StartingFaction=faction;
-                SceneManager.LoadSceneAsync(ArmyScenePath,LoadSceneMode.Single);
+                SceneManager.LoadSceneAsync(faction==Faction.Army?ArmyScenePath:AirForceScenePath,LoadSceneMode.Single);
                 return true;
             }
             if(!Regions.GameplayImplemented(faction))return false;
@@ -63,11 +68,10 @@ namespace TowerDefence.Battlefield
         public void ShowFactionSelection()
         {
             var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
-            popup.Present("Choose your starting faction",
-                "NAVY — PLAYABLE\nOcean + Main Base. Build foundations and naval defenses; defend against ship waves.\n\n"+
-                (ArmyStartAvailable?"ARMY — PLAYABLE\nBuild, repair, and upgrade ground defenses through the Army command board.":"ARMY — UNAVAILABLE\nArmy defense scene is missing from the build.")+
-                "\n\nSKY / AIR FORCE — UNAVAILABLE\nRight Land + Center Land + Main Base. Air gameplay is in development.",
-                "Navy — Play",()=>ChooseStartingFaction(Faction.Navy),"Army — Play",ArmyStartAvailable?(Action)(()=>ChooseStartingFaction(Faction.Army)):null,"Sky / Air Force",null);
+            popup.Present("Choose your faction",
+                "Choose Navy, Army, or Air Force to start that faction's defense.",
+                "Navy — Play",()=>ChooseStartingFaction(Faction.Navy),"Army — Play",ArmyStartAvailable?(Action)(()=>ChooseStartingFaction(Faction.Army)):null,"Sky / Air Force",AirForceStartAvailable?(Action)(()=>ChooseStartingFaction(Faction.Sky)):null);
+            popup.GetComponent<FactionSelectionView>()?.Show(this);
         }
         public void FinishTutorial(){if(State==NavyGameState.Tutorial&&Tutorial.Completed)SetState(NavyGameState.Preparation);}
         public void EnterWave(){SetState(NavyGameState.WaveActive);Panel.Tutorials.ReleaseGameControl();}
@@ -114,13 +118,14 @@ namespace TowerDefence.Battlefield
         {
             var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
             popup.Present("Wave 10 — unlock another region",
-                "Choose one remaining faction's regions.\n\nARMY: Left Land + Center Land.\nSKY: Right Land + Center Land.\n\nThese are REGION-ONLY unlocks. Their towers, enemies and combat are not implemented. Navy gameplay and all current regions remain available.",
+                "Choose Army or Air Force regions.\nTheir towers are coming soon.",
                 "Navy — owned",null,"Army regions",()=>ChooseRegionUnlock(Faction.Army),"Sky regions",()=>ChooseRegionUnlock(Faction.Sky));
+            popup.GetComponent<FactionSelectionView>()?.Show(this,true);
         }
         void ShowFinalUnlock(Faction faction)
         {
             var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
-            popup.Present("Wave 20 — final faction regions unlocked",faction+" regions are now open. All previous regions stay unlocked.\n\nArmy and Sky gameplay remain unavailable; continue defending with Navy structures.","Continue",()=>{Panel.Tutorials.ReleaseGameControl();SetState(NavyGameState.Preparation);},null,null,null,null);
+            popup.Present("All regions unlocked","• All battlefield regions are now open.\n• Army and Air Force towers are coming soon.\n• Keep defending with your Navy fleet.","Continue",()=>{Panel.Tutorials.ReleaseGameControl();SetState(NavyGameState.Preparation);},null,null,null,null);
         }
         public void Resume()
         {
@@ -144,6 +149,7 @@ namespace TowerDefence.Battlefield
         {
             if(State==NavyGameState.GameOver)return;SetState(NavyGameState.GameOver);
             if(completion!=null){StopCoroutine(completion);completion=null;}Waves.StopWave();Panel.Preview.Cancel();
+            if(Pickups!=null)Pickups.Clear();
             foreach(var projectile in Object.FindObjectsByType<NavyProjectile>(FindObjectsSortMode.None))Destroy(projectile.gameObject);
             foreach(var runtime in Construction.StructureRoot.GetComponentsInChildren<TowerRuntime>())
             {
@@ -155,7 +161,7 @@ namespace TowerDefence.Battlefield
         void ShowGameOver()
         {
             Panel.SetCommander(false);var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
-            popup.Present("GAME OVER — Main Base destroyed","Final wave reached: "+Waves.CurrentWave+"\n\nRestart returns to faction selection and resets enemies, structures, resources, ranks, regions, upgrades and wave progress.","Restart game",Restart,null,null,null,null);
+            popup.Present("GAME OVER","• Reached wave "+Waves.CurrentWave+".\n• Restart begins a fresh game.","Restart game",Restart,null,null,null,null);
         }
         public void Restart()
         {

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f0e3f019bda038a6ac5b9119109ba, type: 3}
+  m_Name: Sky_Bomber_L3
+  m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.TowerStatsData
+  TowerId: Sky_Bomber_L3
+  Faction: 2
+  Kind: 1
+  Category: 0
+  UpgradeLevel: 3
+  MaxHealth: 400
+  Armor: 13
+  Damage: 58
+  AttackRange: 19.5
+  AttackInterval: 2
+  BarrelShotInterval: 0
+  Targets: 4
+  ProjectileSpeed: 20
+  ProjectileSize: 0.35
+  SplashRadius: 4.6
+  ArmorPenetration: 12
+  WaveWidth: 5
+  WaveRange: 18
+  AbilityCooldown: 0
+  PurchaseCost: 160
+  UpgradeCost: 340
+  SellValue: 318
+  RepairCost: 55
+  SlowStrength: 0
+  SlowDuration: 1.5
+  PoisonDamage: 6
+  PoisonDuration: 3
+  PoisonTickInterval: 0.5
+  BuffStrength: 0.25
+  SupportRange: 8
+  ResourceGenerationAmount: 25
+  ResourceExpGenerationAmount: 0
+  ResourceUpgradePointGenerationAmount: 0
+  ResourceGenerationInterval: 10

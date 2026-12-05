@@ -228,6 +228,8 @@ namespace TowerDefence.Battlefield
         public void StructureDestroyed(PlacedStructure target)
         {
             if (target == null) return;
+            if(target.Runtime!=null&&target.Runtime.Health!=null&&!target.Runtime.Health.IsAlive)
+                TowerDefence.Navy.NavyEffectPool.Instance?.Play(TowerDefence.Navy.NavyEffectId.DeathMedium,target.Runtime.transform.position+Vector3.up*.7f,scale:target.Definition.IsFoundation?1.3f:.8f);
             if (target.Definition != null && target.Definition.IsFoundation && target.Cell != null && target.Cell.Structure != null)
             {
                 var mounted = target.Cell.Structure;

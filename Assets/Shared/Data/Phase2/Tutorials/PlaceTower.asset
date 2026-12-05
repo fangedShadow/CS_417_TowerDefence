@@ -15,8 +15,5 @@ MonoBehaviour:
   Id: PlaceTower
   Title: How to place a tower
   Pages:
-  - Choose a tower, point at a compatible empty foundation, and press the right trigger
-    to build. Preview colors show valid and occupied cells. Money is spent only for
-    a valid placement.
-  - In physical mode the panel hides when you choose a build item. You can move while
-    placing. X opens the panel again.
+  - "\u2022 Choose a tower; aim at an empty foundation.\n\u2022 Trigger: build. Grip:
+    cancel.\n\u2022 Y: reopen Buildings while placing."

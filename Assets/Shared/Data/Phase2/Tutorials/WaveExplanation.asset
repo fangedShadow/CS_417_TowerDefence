@@ -15,6 +15,5 @@ MonoBehaviour:
   Id: WaveExplanation
   Title: How waves work
   Pages:
-  - Complete onboarding, prepare your defenses, then select Start wave. Ships approach
-    from different water routes and can attack towers as they pass. Later waves increase
-    enemy strength. Protect the Main Base to continue.
+  - "\u2022 Select Start wave when your defenses are ready.\n\u2022 Ships approach
+    along different water routes.\n\u2022 Protect the base; clear waves for rewards."

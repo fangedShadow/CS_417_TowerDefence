@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc5341df1c18a6749b058a3fc67ab018, type: 3}
+  m_Name: AirFactionConfig
+  m_EditorClassIdentifier: TowerDefence.AirForce::TowerDefence.AirForce.AirFactionConfig
+  Towers:
+  - {fileID: 11400000, guid: 6d4ccb6d2a645ca45a281100c2f7c21c, type: 2}
+  - {fileID: 11400000, guid: 84876155f1a493c4b89c3046ed8a20ec, type: 2}
+  - {fileID: 11400000, guid: 0e68d1528ec6bca498b73f126ed567e1, type: 2}
+  - {fileID: 11400000, guid: 9532eb53e54915241a3b7a7d8ba7978c, type: 2}
+  Enemies:
+  - {fileID: 6053180648017540012, guid: 59cc1233857a09e48829301132f9657e, type: 3}
+  - {fileID: 510395611355101379, guid: 297e0ffb8fc4c37469bbbd18323d2d69, type: 3}
+  - {fileID: 6842623965352357459, guid: 0b88d0c159d2fe147ba244a50361265b, type: 3}
+  - {fileID: 6770610759187863074, guid: 5e520bfe9e62b6947b569cd2c8d361a5, type: 3}
+  - {fileID: 1578534487697953028, guid: 491f92fd3de72424da4244982745c11a, type: 3}
+  SkyHeight: 11
+  CellSize: 4
+  GridMin: {x: -38, y: -54}
+  GridMax: {x: 38, y: 52}
+  LaneHalfWidth: 2.6
+  BaseNoBuildRadius: 6
+  StartingMoney: 300
+  WaveBonusMoney: 40
+  WaveBonusMoneyPerWave: 6
+  WaveBonusExp: 8
+  WaveBonusExpPerWave: 2
+  MinimumRepairCost: 5
+  CampaignWaves: 20
+  BossEvery: 10
+  BreachDiveSeconds: 1.1
+  CellValid: {fileID: 2100000, guid: 0e9f4eaa003a1bf4bb51c4d2c42eb756, type: 2}
+  CellInvalid: {fileID: 2100000, guid: 9e08d8539a0fbc243bf490ae179221f5, type: 2}
+  CellOccupied: {fileID: 2100000, guid: 80dd17b8d46eeb04ea980b1380538192, type: 2}
+  CellLane: {fileID: 2100000, guid: df24ad771bde35943a9613d665230a19, type: 2}
+  GhostValid: {fileID: 2100000, guid: 276fc985ed435e44d8b54c8fa5df3cb6, type: 2}
+  GhostInvalid: {fileID: 2100000, guid: 32a7b568d810421418f8d5cd91f2d94b, type: 2}
+  Selection: {fileID: 2100000, guid: c4ebd3f382dace54096b8282291cf4df, type: 2}
+  BarMaterial: {fileID: 2100000, guid: 879dcf10b9d5f91468d78b9965ebd112, type: 2}
+  LineMaterial: {fileID: 2100000, guid: 37864bf13ee86034f842ec3fde6a30f3, type: 2}
+  SparkEffect: {fileID: 6411557967652202800, guid: 2b9ceb497d69c4148abd3f7bf054e768, type: 3}
+  ExplosionEffect: {fileID: 607941415054407528, guid: f169459be33dd3e4890c7e929bf4809a, type: 3}
+  BigExplosionEffect: {fileID: 5256285448923167327, guid: dbe8edbc9f038fb4a8aaa5cce98ff205, type: 3}
+  MuzzleEffect: {fileID: 1700906462764533381, guid: 64fa531f6f1b73546aafb7b795e33b1a, type: 3}
+  BuildEffect: {fileID: 7818099698101247719, guid: 611793a54b445d54592b2adb7411a96a, type: 3}
+  CoinEffect: {fileID: 778054049416211308, guid: 9d3d183cdb3d37142b01fd94904eff0a, type: 3}
+  RepairEffect: {fileID: 7482759008099633169, guid: 01ebd1514dbc47e4994f23c3ce2c7e7a, type: 3}
+  ShieldEffect: {fileID: 6456529624271660016, guid: 28c28b231a256bc4ca35257c3af38dce, type: 3}
+  PulseEffect: {fileID: 7352877546715730931, guid: c1ebd524173c737418589ab86f3311f7, type: 3}
+  PiercingRound: {fileID: 2418506068986043592, guid: 957ea3d82c2996743842c145f832212b, type: 3}
+  ClusterMissile: {fileID: 8190444853924049995, guid: b033669961ad09e4d80c0bb1a24e0d8c, type: 3}
+  InterceptorRound: {fileID: 5013999611394381828, guid: f752daf352ad0c445b1085568c6e0893, type: 3}
+  EnemyRound: {fileID: 8384279712000162261, guid: 1db8aeb39c34bcd43b69d2f385491a51, type: 3}
+  EnemyMissile: {fileID: 828749858062039997, guid: 0c03095c1c191304c9e969d6ddb1c542, type: 3}

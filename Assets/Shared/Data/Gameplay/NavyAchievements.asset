@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26193c1e29fbc423689b4bae84d82176, type: 3}
+  m_Name: NavyAchievements
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.NavyAchievementCatalog
+  Entries:
+  - Id: arsenal
+    Title: Complete arsenal
+    Description: Unlock every Navy catalog tier.
+    Task: 0
+    Target: 16
+    Exp: 150
+    UpgradePoints: 4
+  - Id: elite
+    Title: Elite battery
+    Description: Field 6 level-3 attack towers at once.
+    Task: 1
+    Target: 6
+    Exp: 120
+    UpgradePoints: 3
+  - Id: industry
+    Title: Oil baron
+    Description: Field 3 level-3 extractors at once.
+    Task: 2
+    Target: 3
+    Exp: 100
+    UpgradePoints: 3
+  - Id: research
+    Title: Research and development
+    Description: Unlock 3 global upgrade tiers.
+    Task: 3
+    Target: 3
+    Exp: 60
+    UpgradePoints: 2
+  - Id: repair
+    Title: Damage control veteran
+    Description: Complete 10 paid repairs.
+    Task: 4
+    Target: 10
+    Exp: 80
+    UpgradePoints: 2
+  - Id: kills
+    Title: Sea legend
+    Description: Defeat 100 enemy ships.
+    Task: 5
+    Target: 100
+    Exp: 150
+    UpgradePoints: 3
+  - Id: unlock
+    Title: United front
+    Description: Unlock both other faction regions.
+    Task: 6
+    Target: 2
+    Exp: 150
+    UpgradePoints: 4
+  - Id: wave
+    Title: Fleet admiral
+    Description: Survive and clear wave 25.
+    Task: 7
+    Target: 25
+    Exp: 200
+    UpgradePoints: 5

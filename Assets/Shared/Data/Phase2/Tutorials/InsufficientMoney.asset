@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: InsufficientMoney
   Title: Insufficient resources
   Pages:
-  - This action needs more Money or Upgrade Points. Inspect the option to see its
-    exact requirement. Unavailable actions do not spend resources.
+  - "\u2022 Check the Money and Upgrade Points cost.\n\u2022 Collect coins or clear
+    waves for Money.\n\u2022 Rank up or earn achievements for Points."

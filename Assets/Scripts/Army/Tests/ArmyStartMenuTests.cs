@@ -34,9 +34,10 @@ namespace TowerDefence.Army.Tests
             Assert.That(menu.ArmyStartAvailable, Is.True);
             var popup = menu.Panel.Tutorials.Current;
             Assert.That(popup, Is.Not.Null);
-            Assert.That(popup.Back.interactable, Is.True, "Army is the second faction button.");
-            Assert.That(popup.Body.text, Does.Contain("ARMY — PLAYABLE"));
-            popup.Back.onClick.Invoke();
+            var cards=popup.GetComponent<FactionSelectionView>();
+            Assert.That(cards, Is.Not.Null);
+            Assert.That(cards.Army.interactable, Is.True);
+            cards.Army.onClick.Invoke();
             Assert.That(menu.ChooseStartingFaction(Faction.Navy), Is.False, "No second faction selection while loading.");
             float deadline = Time.realtimeSinceStartup + 15;
             while (SceneManager.GetActiveScene().path != PlayableNavyGame.ArmyScenePath && Time.realtimeSinceStartup < deadline)
@@ -48,9 +49,20 @@ namespace TowerDefence.Army.Tests
             Assert.That(army.Build(0, 0, out var reason), Is.True, reason);
         }
 
-        [Test] public void NavyStillStartsInMainAndSkyStaysUnavailable()
+        [UnityTest] public IEnumerator AirForceCardOpensMergedAirForceScene()
         {
-            Assert.That(menu.ChooseStartingFaction(Faction.Sky), Is.False);
+            Assert.That(menu.AirForceStartAvailable, Is.True);
+            var cards=menu.Panel.Tutorials.Current.GetComponent<FactionSelectionView>();
+            Assert.That(cards.AirForce.interactable, Is.True);
+            cards.AirForce.onClick.Invoke();
+            float deadline=Time.realtimeSinceStartup+15;
+            while(SceneManager.GetActiveScene().path!=PlayableNavyGame.AirForceScenePath && Time.realtimeSinceStartup<deadline) yield return null;
+            Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo(PlayableNavyGame.AirForceScenePath));
+            yield return null;
+        }
+
+        [Test] public void NavyStillStartsInMain()
+        {
             Assert.That(menu.ChooseStartingFaction(Faction.Navy), Is.True);
             Assert.That(menu.State, Is.EqualTo(NavyGameState.Tutorial));
             Assert.That(SceneManager.GetActiveScene().path, Is.EqualTo("Assets/Scenes/Main.unity"));

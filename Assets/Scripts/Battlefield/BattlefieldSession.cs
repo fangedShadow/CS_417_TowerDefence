@@ -5,13 +5,15 @@ using UnityEngine;
 
 namespace TowerDefence.Battlefield
 {
-    public sealed class BattlefieldSession : MonoBehaviour, IProductionActivity
+    public sealed class BattlefieldSession : MonoBehaviour, IProductionActivity, IProductionDrops
     {
         public PlayerResourceConfig ResourceConfig;
         public FactionRankData NavyRanks;
         public ConstructionDefinition[] Catalog = Array.Empty<ConstructionDefinition>();
         public PlayableNavyGame Game { get; internal set; }
         public bool ProductionActive=>Game!=null&&Game.isActiveAndEnabled&&Game.State==NavyGameState.WaveActive&&Game.Waves.Running;
+        public void SpawnProduction(TowerRuntime source,IPlayerResources recipient,int money,int exp)
+        {if(ProductionActive&&Game.Pickups!=null)Game.Pickups.SpawnProduction(source,recipient,money,exp);}
         private PlayerResources resources;
         private readonly Dictionary<string, int> globalTiers = new Dictionary<string, int>();
         private readonly HashSet<Faction> activeFactions = new HashSet<Faction> { Faction.Navy };

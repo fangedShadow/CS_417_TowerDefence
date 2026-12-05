@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: BuyTower
   m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.TutorialDefinition
   Id: BuyTower
-  Title: How to buy a tower
+  Title: Building panel
   Pages:
-  - Left stick moves. Right stick turns. B jumps; press again in the air to double
-    jump. A opens commander overview, X toggles the main panel, and Y toggles the
-    map on your right controller. Right trigger selects. Right grip cancels construction.
+  - "\u2022 Y: open/close Buildings.\n\u2022 X in this panel: Buildings / Achievements.\n\u2022
+    Choose a card; aim and press trigger.\n\u2022 Grip: cancel placement."

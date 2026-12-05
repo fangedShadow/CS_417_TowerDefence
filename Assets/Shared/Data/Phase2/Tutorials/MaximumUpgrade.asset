@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: MaximumUpgrade
   Title: Maximum upgrade reached
   Pages:
-  - This structure or catalog entry has reached its maximum tier. Choose another
-    structure or continue defending the Main Base.
+  - "\u2022 This structure is at maximum level.\n\u2022 Improve another tower or
+    unlock a global tier."

@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 928f0e3f019bda038a6ac5b9119109ba, type: 3}
+  m_Name: Sky_AegisPlatform_L4
+  m_EditorClassIdentifier: TowerDefence.Shared::TowerDefence.Shared.TowerStatsData
+  TowerId: Sky_AegisPlatform_L4
+  Faction: 2
+  Kind: 0
+  Category: 1
+  UpgradeLevel: 4
+  MaxHealth: 1300
+  Armor: 40
+  Damage: 0
+  AttackRange: 13
+  AttackInterval: 0.7
+  BarrelShotInterval: 0
+  Targets: 4
+  ProjectileSpeed: 30
+  ProjectileSize: 1
+  SplashRadius: 0
+  ArmorPenetration: 0
+  WaveWidth: 5
+  WaveRange: 18
+  AbilityCooldown: 0
+  PurchaseCost: 180
+  UpgradeCost: 0
+  SellValue: 558
+  RepairCost: 90
+  SlowStrength: 0
+  SlowDuration: 1.5
+  PoisonDamage: 0
+  PoisonDuration: 0
+  PoisonTickInterval: 1
+  BuffStrength: 0
+  SupportRange: 11
+  ResourceGenerationAmount: 25
+  ResourceExpGenerationAmount: 0
+  ResourceUpgradePointGenerationAmount: 0
+  ResourceGenerationInterval: 10

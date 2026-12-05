@@ -1,0 +1,12 @@
+{
+  "name": "TowerDefence.AirForce",
+  "rootNamespace": "TowerDefence.AirForce",
+  "references": [
+    "TowerDefence.Shared",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI",
+    "Unity.InputSystem",
+    "Unity.XR.Interaction.Toolkit",
+    "Unity.XR.CoreUtils"
+  ]
+}

@@ -12,7 +12,8 @@ namespace TowerDefence.Navy
         SlowStatus, PoisonStatus, PoisonTick, SupportRadar, CannonBuff, TurretBuff, DefenseBuff,
         OilSteam, OilMachinery, Income, DeathSmall, DeathMedium, DeathLarge, HitFlash,
         FoundationBuilt, TurretBuilt, CannonBuilt, DefenseBuilt, SupportBuilt, OilBuilt,
-        Upgraded, Repaired, Sold, Cancelled, InvalidAction, WaveCleared, FactionUnlocked
+        Upgraded, Repaired, Sold, Cancelled, InvalidAction, WaveCleared, FactionUnlocked,
+        CoinCollected, ExpCollected, AchievementUnlocked, PanelToggled
     }
     public enum NavyAudioGroup { Weapon, Impact, Interaction, Ambient, Machinery }
     [Serializable]
