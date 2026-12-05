@@ -162,27 +162,49 @@ namespace TowerDefence.AirForce
             PlaceInWorld();
         }
 
+        // The canvas always stays a child of AirForceGame (so disabling AirForceGame hides it) and
+        // follows the left controller each frame instead of being parented to it.
+        private Transform followHand;
+
         private void PlaceInWorld()
         {
             if (worldMode != true) return;
             var canvasTransform = surface.Canvas.transform;
-            var hand = game.Input.LeftHand;
-            if (hand != null)
-            {
-                canvasTransform.SetParent(hand, false);
-                canvasTransform.localPosition = HandOffset;
-                canvasTransform.localRotation = Quaternion.Euler(HandEuler);
-                return;
-            }
+            canvasTransform.SetParent(transform, true);
+            followHand = game.Input.LeftHand;
+            if (followHand != null) { FollowHand(); return; }
             // No tracked left hand yet: float the menu in front of the player.
             var cam = Camera.main;
             if (cam == null) return;
-            canvasTransform.SetParent(transform, false);
             var forward = cam.transform.forward; forward.y = 0;
             if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
             forward.Normalize();
             canvasTransform.position = cam.transform.position + forward * .7f + Vector3.Cross(Vector3.up, forward) * -.25f - Vector3.up * .15f;
             canvasTransform.rotation = Quaternion.LookRotation(canvasTransform.position - cam.transform.position);
+        }
+
+        private void FollowHand()
+        {
+            if (followHand == null || surface == null) return;
+            var canvasTransform = surface.Canvas.transform;
+            canvasTransform.position = followHand.TransformPoint(HandOffset);
+            canvasTransform.rotation = followHand.rotation * Quaternion.Euler(HandEuler);
+            canvasTransform.localScale = Vector3.one * WorldScale / Mathf.Max(.0001f, transform.lossyScale.x);
+        }
+
+        private void LateUpdate()
+        {
+            if (worldMode == true && Visible) FollowHand();
+        }
+
+        private void OnDisable()
+        {
+            if (surface != null) surface.Canvas.gameObject.SetActive(false);
+        }
+
+        private void OnEnable()
+        {
+            if (surface != null) surface.Canvas.gameObject.SetActive(Visible);
         }
 
         private void Update()
@@ -192,7 +214,7 @@ namespace TowerDefence.AirForce
             {
                 modeCheck = 1;
                 ApplyMode(false);
-                if (worldMode == true && Visible && surface.Canvas.transform.parent == transform && game.Input.LeftHand != null) PlaceInWorld();
+                if (worldMode == true && Visible && followHand == null && game.Input.LeftHand != null) PlaceInWorld();
             }
             if (sellPending != null && Time.unscaledTime > sellConfirmUntil) { sellPending = null; refresh = 0; }
             if (!Visible) return;
