@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: RankExplanation
   Title: How Navy ranks work
   Pages:
-  - Your Navy rank and EXP progress are in the panel header. Defeat ships and clear
-    waves to earn EXP. Promotion unlocks catalog options and grants Upgrade Points.
+  - "\u2022 EXP raises your Navy rank.\n\u2022 Higher ranks unlock towers and upgrade
+    tiers.\n\u2022 Rank-ups grant Upgrade Points."

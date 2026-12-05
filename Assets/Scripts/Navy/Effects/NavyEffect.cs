@@ -16,6 +16,9 @@ namespace TowerDefence.Navy
         public Renderer[] AnimatedRenderers;
         public Transform Ring;
         public Transform SecondaryRing,ChargeCore;
+        public Animation EventAnimation;
+        public float ProductionRate {get;private set;}
+        ParticleSystem.MinMaxCurve[] authoredEmission;
         public Vector2 SecondaryRingScale=new Vector2(.88f,.96f);
         public float SecondaryRotationSpeed=-110;
         public float ChargeProgress {get;private set;}
@@ -38,6 +41,7 @@ namespace TowerDefence.Navy
         {
             pool=owner;Source=source;particles=GetComponentsInChildren<ParticleSystem>(true);speaker=GetComponent<AudioSource>();
             properties=new MaterialPropertyBlock();snapshot=GetComponent<NavyGhostSnapshot>();ringRestRotation=Ring!=null?Ring.localRotation:Quaternion.identity;
+            authoredEmission=new ParticleSystem.MinMaxCurve[particles.Length];for(int i=0;i<particles.Length;i++)authoredEmission[i]=particles[i].emission.rateOverTime;
         }
         internal void Begin(Vector3 position,Quaternion rotation,Transform target,float size)
         {
@@ -45,6 +49,7 @@ namespace TowerDefence.Navy
             began=Time.time;ChargeProgress=0;LeaseVersion++;IsLeased=true;gameObject.SetActive(true);
             releaseAt=0;
             foreach(var p in particles){p.Clear(true);p.Play(true);}
+            if(EventAnimation!=null){EventAnimation.Stop();EventAnimation.Rewind();EventAnimation.Play();}
             Apply(0);
             audioLease=speaker!=null&&pool.StartAudio(this);
             if(audioLease)
@@ -88,6 +93,11 @@ namespace TowerDefence.Navy
             if(snapshot!=null)snapshot.SetOpacity(1-fraction);
         }
         public void CapturePreview(GameObject ghost){if(snapshot!=null)snapshot.Capture(ghost);}
+        public void TrackProduction(float unitsPerSecond)
+        {
+            ProductionRate=Mathf.Max(0,unitsPerSecond);
+            foreach(var p in particles){var emission=p.emission;emission.rateOverTime=ProductionRate;}
+        }
         public void Dissipate(float duration)
         {
             if(!IsLeased)return;follow=null;fadeBegan=Time.time;releaseAt=Time.time+Mathf.Max(.02f,duration);
@@ -99,6 +109,8 @@ namespace TowerDefence.Navy
         {
             IsLeased=false;follow=null;audioLease=false;if(speaker!=null)speaker.Stop();
             foreach(var p in particles){p.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);p.Clear(true);}
+            for(int i=0;i<particles.Length;i++){var emission=particles[i].emission;emission.rateOverTime=authoredEmission[i];}
+            ProductionRate=0;if(EventAnimation!=null)EventAnimation.Stop();
             if(snapshot!=null)snapshot.Clear();gameObject.SetActive(false);
         }
     }

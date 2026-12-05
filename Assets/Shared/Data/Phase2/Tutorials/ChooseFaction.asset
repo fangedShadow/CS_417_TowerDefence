@@ -15,5 +15,4 @@ MonoBehaviour:
   Id: ChooseFaction
   Title: Choose your faction
   Pages:
-  - Choose Navy to defend the ocean and Main Base. Army and Sky combat are still
-    in development.
+  - "\u2022 Navy: ocean towers and ships.\n\u2022 Army and Air Force: coming soon."

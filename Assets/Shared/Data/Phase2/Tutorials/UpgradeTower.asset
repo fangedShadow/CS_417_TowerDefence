@@ -15,7 +15,5 @@ MonoBehaviour:
   Id: UpgradeTower
   Title: Two kinds of upgrades
   Pages:
-  - Global upgrades spend Upgrade Points and unlock higher tiers for future purchases.
-    Rank requirements still apply. Select a placed tower and Upgrade to improve only
-    that tower using its displayed individual cost. Its foundation and health percentage
-    stay attached.
+  - "\u2022 Global: spend Points to unlock future build tiers.\n\u2022 Individual:
+    upgrade the selected structure.\n\u2022 Check the required rank, Money and Points."

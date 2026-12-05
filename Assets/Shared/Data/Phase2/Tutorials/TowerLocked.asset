@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: TowerLocked
   Title: Structure locked
   Pages:
-  - This option is unavailable. Inspect its rank, faction or resource requirement.
-    Earn EXP and Upgrade Points through combat and wave rewards.
+  - "\u2022 Check the required Navy rank.\n\u2022 Earn EXP to promote.\n\u2022 Unlock
+    higher tiers under Upgrades."

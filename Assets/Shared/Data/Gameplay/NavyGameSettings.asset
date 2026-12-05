@@ -369,83 +369,80 @@ MonoBehaviour:
   Tutorial:
   - PopupId: WaveExplanation
     Title: Defend the Main Base
-    Instructions: Complete onboarding, prepare your defenses, then select Start wave.
-      Ships approach from different water routes and can attack towers as they pass.
-      Later waves increase enemy strength. Protect the Main Base to continue.
+    Instructions: "\u2022 Select Start wave when your defenses are ready.\n\u2022
+      Ships approach along different water routes.\n\u2022 Protect the base; clear
+      waves for rewards."
     Task: 0
   - PopupId: CommanderMode
     Title: Movement and controls
-    Instructions: 'Press A for commander overview: map left, management right. Movement
-      and turning remain available. Select a card and press the right trigger on
-      a valid cell to build. Select a tower to show its range on both maps and to
-      upgrade, repair or sell. Right grip cancels a build; A closes overview.'
+    Instructions: "\u2022 Left stick: move. Right stick: turn.\n\u2022 B: jump; press
+      again in the air.\n\u2022 X: open/close overview. A: minimap."
     Task: 0
   - PopupId: BuyTower
-    Title: The management panel
-    Instructions: Left stick moves. Right stick turns. B jumps; press again in the
-      air to double jump. A opens commander overview, X toggles the main panel, and
-      Y toggles the map on your right controller. Right trigger selects. Right grip
-      cancels construction.
+    Title: Building panel
+    Instructions: "\u2022 Y: open/close Buildings.\n\u2022 X in this panel: Buildings
+      / Achievements.\n\u2022 Choose a card; aim and press trigger.\n\u2022 Grip:
+      cancel placement."
     Task: 0
   - PopupId: InsufficientMoney
-    Title: Three separate resources
-    Instructions: This action needs more Money or Upgrade Points. Inspect the option
-      to see its exact requirement. Unavailable actions do not spend resources.
+    Title: Money, EXP and Upgrade Points
+    Instructions: "\u2022 Money: buy and repair; collect gold coins.\n\u2022 EXP:
+      raises Navy rank; collect blue tokens.\n\u2022 Upgrade Points: unlock tiers
+      and improve structures."
     Task: 0
   - PopupId: PlaceFoundation
     Title: Build a foundation
-    Instructions: 'Choose a Navy foundation, point at a green ocean cell, and press
-      the right trigger to place it. Keep shipping lanes clear. Normal foundations
-      have no range bonus; medium gives 1.25x and high gives 1.75x. Right grip cancels
-      without spending Money.
-
-      In physical mode the panel hides when you choose
-      a build item. You can move while placing. X opens the panel again.'
+    Instructions: "\u2022 Build on an empty water cell.\n\u2022 Range: Normal \xD71
+      | Medium \xD71.25 | High \xD71.75.\n\u2022 Trigger: place. Grip: cancel."
     Task: 1
   - PopupId: PlaceTower
     Title: Build your first turret
-    Instructions: 'Choose a tower, point at a compatible empty foundation, and press
-      the right trigger to build. Preview colors show valid and occupied cells. Money
-      is spent only for a valid placement.
-
-      In physical mode the panel hides
-      when you choose a build item. You can move while placing. X opens the panel
-      again.'
+    Instructions: "\u2022 Choose a tower; aim at an empty foundation.\n\u2022 Trigger:
+      build. Grip: cancel.\n\u2022 Y: reopen Buildings while placing."
     Task: 2
   - PopupId: UpgradeTower
     Title: Two kinds of upgrades
-    Instructions: Global upgrades spend Upgrade Points and unlock higher tiers for
-      future purchases. Rank requirements still apply. Select a placed tower and
-      Upgrade to improve only that tower using its displayed individual cost. Its
-      foundation and health percentage stay attached.
+    Instructions: "\u2022 Global: spend Points to unlock future build tiers.\n\u2022
+      Individual: upgrade the selected structure.\n\u2022 Check the required rank,
+      Money and Points."
     Task: 0
   - PopupId: RankExplanation
     Title: Navy ranks
-    Instructions: Your Navy rank and EXP progress are in the panel header. Defeat
-      ships and clear waves to earn EXP. Promotion unlocks catalog options and grants
-      Upgrade Points.
+    Instructions: "\u2022 EXP raises your Navy rank.\n\u2022 Higher ranks unlock
+      towers and upgrade tiers.\n\u2022 Rank-ups grant Upgrade Points."
     Task: 0
   - PopupId: SellTower
     Title: Selling versus destruction
-    Instructions: Select a tower, choose Sell, and confirm the displayed Money refund.
-      Sell a mounted tower before selling its foundation.
+    Instructions: "\u2022 Select a structure \u2192 Sell \u2192 Confirm.\n\u2022
+      Receive the displayed Money refund.\n\u2022 Sell a tower before its foundation."
     Task: 0
   - PopupId: RepairTower
     Title: Repair damaged structures
-    Instructions: Select a damaged tower and choose Repair. The displayed Money cost
-      restores its health. Full-health towers cannot be repaired.
+    Instructions: "\u2022 Select a damaged structure \u2192 Repair.\n\u2022 Pay the
+      displayed Money cost.\n\u2022 Health returns to its maximum."
     Task: 0
   - PopupId: Minimap
     Title: One battlefield, two views
-    Instructions: Look at your right controller for the live minimap and Main Base
-      health. Y hides or shows this map. A opens commander overview. Map symbols
-      show you, the base, structures and enemy ships.
+    Instructions: "\u2022 A: toggle the wrist minimap.\n\u2022 X: open/close overview.\n\u2022
+      Select a tower to see its range."
+    Task: 0
+  - PopupId: ResourcePickups
+    Title: Extractor supplies
+    Instructions: "\u2022 During waves: L1 drops Money; L2/L3 drop Money + EXP.\n\u2022
+      L3 also adds Upgrade Points directly.\n\u2022 Drops stay within 4 m of their
+      extractor.\n\u2022 Walk close, or aim within 5 m and press trigger."
+    Task: 0
+  - PopupId: Achievements
+    Title: Fleet achievements
+    Instructions: "\u2022 Overview: choose the Achievements button.\n\u2022 Y panel:
+      X switches Buildings / Achievements.\n\u2022 Complete fleet milestones for
+      EXP and Upgrade Points.\n\u2022 Each reward is granted once per run."
     Task: 0
   - PopupId: WaveExplanation
     Title: Prepare and start wave 1
-    Instructions: Complete onboarding, prepare your defenses, then select Start wave.
-      Ships approach from different water routes and can attack towers as they pass.
-      Later waves increase enemy strength. Protect the Main Base to continue.
+    Instructions: "\u2022 Select Start wave when your defenses are ready.\n\u2022
+      Ships approach along different water routes.\n\u2022 Protect the base; clear
+      waves for rewards."
     Task: 0
   UpgradePointsPerRank: 1
   MaximumEnemiesPerWave: 32
