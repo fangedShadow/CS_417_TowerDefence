@@ -53,6 +53,14 @@ namespace TowerDefence.Battlefield
             var text=button.GetComponentInChildren<TMP_Text>();if(text!=null){text.text=label;text.enableAutoSizing=true;text.fontSizeMin=16;text.fontSizeMax=22;}
             if(action!=null)button.onClick.AddListener(()=>action());
         }
+        public void ExpandLesson()
+        {
+            ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,660);
+            Place(Title.rectTransform,34,-24,832,64);Place(Body.rectTransform,34,-100,832,420);
+            Body.enableAutoSizing=true;Body.fontSizeMin=18;Body.fontSizeMax=24;
+            foreach(var button in new[]{Next,Back,Close}){var rect=(RectTransform)button.transform;rect.anchoredPosition=new Vector2(rect.anchoredPosition.x,-575);}
+            if(Progress!=null)Progress.rectTransform.anchoredPosition=new Vector2(34,-540);
+        }
         void CompactLayout()
         {
             if(!(transform is RectTransform root))return;

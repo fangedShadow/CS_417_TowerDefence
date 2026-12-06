@@ -13,11 +13,10 @@ namespace TowerDefence.Battlefield
     public sealed class PlayableNavyGame : MonoBehaviour
     {
         public const string ArmyScenePath = "Assets/Scenes/Army/ArmyDefense.unity";
-        public bool ArmyStartAvailable => Application.CanStreamedLevelBeLoaded(ArmyScenePath);
+        public bool ArmyStartAvailable => Session.Combat != null && Session.Combat.Available(Faction.Army);
         public const string AirForceScenePath = "Assets/Scenes/AirForce.unity";
-        public bool AirForceStartAvailable => Application.CanStreamedLevelBeLoaded(AirForceScenePath);
+        public bool AirForceStartAvailable => Session.Combat != null && Session.Combat.Available(Faction.Sky);
         public bool CanStartFaction(Faction faction) => faction==Faction.Army?ArmyStartAvailable:faction==Faction.Sky?AirForceStartAvailable:Regions.GameplayImplemented(faction);
-        private bool changingFactionScene;
         public NavyGameSettings Settings;
         public BattlefieldSession Session;
         public ConstructionController Construction;
@@ -48,22 +47,13 @@ namespace TowerDefence.Battlefield
         }
         void Start()
         {
-            if(!enabled)return;Panel.Initialize();View.Bind(this);started=true;SetState(NavyGameState.FactionSelection);ShowFactionSelection();
+            if(!enabled)return;Panel.Initialize();View.Bind(this);started=true;SetState(NavyGameState.FactionSelection);ShowFactionSelection();Panel.Tutorials.FaceInitialSelectionWhenTracked();
             if(Debug.isDebugBuild)Debug.Log("[Navy startup] Main world ready; state="+State+"; camera="+Panel.Interaction.PhysicalCamera.name+"; panel="+Panel.transform.position);
         }
         public bool ChooseStartingFaction(Faction faction)
         {
-            if(State!=NavyGameState.FactionSelection||changingFactionScene)return false;
-            if(faction==Faction.Army||faction==Faction.Sky)
-            {
-                if(!CanStartFaction(faction))return false;
-                changingFactionScene=true;
-                StartingFaction=faction;
-                SceneManager.LoadSceneAsync(faction==Faction.Army?ArmyScenePath:AirForceScenePath,LoadSceneMode.Single);
-                return true;
-            }
-            if(!Regions.GameplayImplemented(faction))return false;
-            StartingFaction=faction;Regions.Unlock(faction);Session.RegisterFaction(faction);SetState(NavyGameState.Tutorial);Tutorial.Begin();return true;
+            if(State!=NavyGameState.FactionSelection||!CanStartFaction(faction))return false;
+            StartingFaction=faction;Session.Combat?.ConfigureStart(faction);Regions.Unlock(faction);Session.RegisterFaction(faction);SetState(NavyGameState.Tutorial);Tutorial.Begin();return true;
         }
         public void ShowFactionSelection()
         {
@@ -88,12 +78,12 @@ namespace TowerDefence.Battlefield
             int rank=Session.RankNumber;if(rank<=awardedRank)return;int earned=rank-awardedRank;awardedRank=rank;
             if(Settings.UpgradePointsPerRank>0)Session.Resources.AddUpgradePoints(earned*Settings.UpgradePointsPerRank);
             NavyEffectPool.Instance?.Play(NavyEffectId.Upgraded,Panel.RankText.transform.position,scale:.1f);
-            Panel.StatusText.text="Promoted to "+Session.RankName+" — "+(Session.NextRankExp<0?"maximum Navy rank":Session.NextRankExp+" EXP for next rank");Refresh();
+            Panel.StatusText.text="Promoted to "+Session.RankName+" — "+(Session.NextRankExp<0?"maximum rank":Session.NextRankExp+" EXP for next rank");Refresh();
         }
         void WaveCompleted(int number)
         {
             if(State!=NavyGameState.WaveActive)return;SetState(NavyGameState.WaveCompleted);
-            var reward=Settings.Wave(number);Session.Resources.AddMoney(reward.Money);Session.Resources.AddExp(reward.Exp);Session.Resources.AddUpgradePoints(reward.UpgradePoints);
+            var reward=Session.Combat!=null?Session.Combat.Reward(number):Settings.Wave(number);Session.Resources.AddMoney(reward.Money);Session.Resources.AddExp(reward.Exp);Session.Resources.AddUpgradePoints(reward.UpgradePoints);
             Construction.GetComponent<NavyInteractionEffects>()?.NotifyWaveCleared(number);
             completion=StartCoroutine(AfterWave(number));
         }
@@ -111,21 +101,21 @@ namespace TowerDefence.Battlefield
         }
         public bool ChooseRegionUnlock(Faction faction)
         {
-            if(State!=NavyGameState.FactionUnlock||secondUnlock||faction==Faction.Navy||Session.FactionActive(faction))return false;
+            if(State!=NavyGameState.FactionUnlock||secondUnlock||!CanStartFaction(faction)||Session.FactionActive(faction))return false;
             secondUnlock=true;Regions.Unlock(faction);Session.RegisterFaction(faction);Panel.Tutorials.ReleaseGameControl();SetState(NavyGameState.Preparation);return true;
         }
         public void ShowUnlockChoice()
         {
             var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
-            popup.Present("Wave 10 — unlock another region",
-                "Choose Army or Air Force regions.\nTheir towers are coming soon.",
+            popup.Present("Wave 10 — unlock another faction",
+                "Choose a faction to open its regions and construction catalogue.",
                 "Navy — owned",null,"Army regions",()=>ChooseRegionUnlock(Faction.Army),"Sky regions",()=>ChooseRegionUnlock(Faction.Sky));
             popup.GetComponent<FactionSelectionView>()?.Show(this,true);
         }
         void ShowFinalUnlock(Faction faction)
         {
             var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
-            popup.Present("All regions unlocked","• All battlefield regions are now open.\n• Army and Air Force towers are coming soon.\n• Keep defending with your Navy fleet.","Continue",()=>{Panel.Tutorials.ReleaseGameControl();SetState(NavyGameState.Preparation);},null,null,null,null);
+            popup.Present("All factions unlocked","• All battlefield regions are now open.\n• Army, Navy and Air Force towers are available in Buildings.\n• Combine your defenses to protect the shared base.","Continue",()=>{Panel.Tutorials.ReleaseGameControl();SetState(NavyGameState.Preparation);},null,null,null,null);
         }
         public void Resume()
         {
@@ -174,9 +164,10 @@ namespace TowerDefence.Battlefield
         }
         public bool SpaceAvailable(ConstructionDefinition entry,GridCell cell,out string reason)
         {
+            if(Session.Combat!=null&&!Session.Combat.Allows(entry,cell,out reason))return false;
             var source=entry.Tiers[Session.GlobalTier(entry)].Prefab.GetComponent<BoxCollider>();
             if(source==null){reason=string.Empty;return true;}
-            Vector3 point=!entry.IsFoundation&&cell.Foundation!=null?cell.Foundation.Foundation.TowerMount.position:Construction.Grid.World(cell);
+            Vector3 point=Construction.Position(entry,cell);
             var half=Vector3.Max(source.size*.5f-Vector3.one*.035f,Vector3.one*.03f);
             foreach(var obstacle in Physics.OverlapBox(point+source.center,half,Quaternion.identity,~(1<<2|1<<5|1<<8),QueryTriggerInteraction.Ignore))
             {

@@ -26,6 +26,10 @@ namespace TowerDefence.Battlefield
         public Button AchievementTab;
         public AchievementBoardView AchievementBoard;
         public bool AchievementsOpen {get;private set;}
+        public bool SettingsOpen {get;private set;}
+        public SettingsBoardView SettingsBoard;
+        public FactionPanelTheme Theme {get;private set;}
+        public Button SettingsTab;
         public bool ManagementVisible => PanelContent!=null&&PanelContent.activeSelf&&(PanelContent.GetComponent<UiTransition>()==null||!PanelContent.GetComponent<UiTransition>().IsHiding);
         public Behaviour[] LocomotionProviders;
         private readonly List<CatalogEntryView> rows = new List<CatalogEntryView>();
@@ -40,7 +44,9 @@ namespace TowerDefence.Battlefield
         {
             if (initialized || Session == null || Construction == null) return;
             initialized = true;
+            Theme=GetComponent<FactionPanelTheme>()??gameObject.AddComponent<FactionPanelTheme>();Theme.Panel=this;
             RebuildCatalog();
+            NavyTab.GetComponentInChildren<TMP_Text>().text="Buildings";
             NavyTab.onClick.AddListener(() => ShowTab(false));
             UpgradeTab.onClick.AddListener(() => { ShowTab(true); Tutorials.ShowOnce("UpgradeTower"); });
             ExpandMap.onClick.AddListener(() => SetCommander(true));
@@ -53,8 +59,11 @@ namespace TowerDefence.Battlefield
             if(AchievementTab!=null)AchievementTab.onClick.AddListener(()=>SetAchievements(!AchievementsOpen));
             if(AchievementBoard!=null&&Session.Game!=null)AchievementBoard.Bind(Session.Game.Achievements);
             comfort=Interaction!=null&&Interaction.PhysicalCamera!=null?Interaction.PhysicalCamera.GetComponentInParent<ComfortLocomotion>():null;
-            if(ComfortMovement!=null)ComfortMovement.onClick.AddListener(()=>{if(comfort!=null)comfort.SetSkipMovement(!comfort.SkipMovement);RefreshComfort();});
-            if(ComfortDots!=null)ComfortDots.onClick.AddListener(()=>{if(comfort!=null)comfort.SetMotionDots(!comfort.MotionDots);RefreshComfort();});
+            if(ComfortMovement!=null)ComfortMovement.onClick.AddListener(()=>{if(comfort!=null){comfort.SetSkipMovement(!comfort.SkipMovement);PlayerPrefs.SetInt("Game.Blink",comfort.SkipMovement?1:0);}RefreshComfort();});
+            if(ComfortDots!=null)ComfortDots.onClick.AddListener(()=>{if(comfort!=null){comfort.SetMotionDots(!comfort.MotionDots);PlayerPrefs.SetInt("Game.Dots",comfort.MotionDots?1:0);}RefreshComfort();});
+            if(comfort!=null){if(PlayerPrefs.HasKey("Game.Blink"))comfort.SetSkipMovement(PlayerPrefs.GetInt("Game.Blink")!=0);if(PlayerPrefs.HasKey("Game.Dots"))comfort.SetMotionDots(PlayerPrefs.GetInt("Game.Dots")!=0);}
+            if(SettingsTab!=null)SettingsTab.onClick.AddListener(()=>SetSettings(!SettingsOpen));
+            if(SettingsBoard!=null)SettingsBoard.Initialize();
             Session.Changed += Refresh;
             Construction.SelectionChanged += OnSelected;
             Construction.Feedback += OnFeedback;
@@ -71,7 +80,7 @@ namespace TowerDefence.Battlefield
             {
                 if (!Session.FactionActive(entry.Faction)) continue;
                 var row = Instantiate(ConstructionRowPrefab, ConstructionRows, false); row.Bind(this, entry, false); rows.Add(row);
-                if(entry.Tiers.Length>1){var upgrade = Instantiate(GlobalRowPrefab, GlobalRows, false); upgrade.Bind(this, entry, true); rows.Add(upgrade);}
+                if(entry.Tiers.Length>1&&!Construction.Native(entry)){var upgrade = Instantiate(GlobalRowPrefab, GlobalRows, false); upgrade.Bind(this, entry, true); rows.Add(upgrade);}
             }
         }
         private void OnDestroy()
@@ -88,8 +97,8 @@ namespace TowerDefence.Battlefield
         }
         private void OnSelected(PlacedStructure instance)
         {
-            bool selected=instance!=null&&instance.Alive;
-            if(CatalogBody!=null){CatalogBody.SetActive(!selected&&!AchievementsOpen);Actions.gameObject.SetActive(selected&&!AchievementsOpen);}
+            bool selected=instance!=null&&instance.Selectable;
+            if(CatalogBody!=null){CatalogBody.SetActive(!selected&&!AchievementsOpen&&!SettingsOpen);Actions.gameObject.SetActive(selected&&!AchievementsOpen&&!SettingsOpen);}
             Actions.Refresh();
         }
         public void Refresh()
@@ -97,31 +106,35 @@ namespace TowerDefence.Battlefield
             if (!initialized) return;
             RefreshComfort();
             int active = 0;
-            foreach (var entry in Session.Catalog) if (Session.FactionActive(entry.Faction)) active+=entry.Tiers.Length>1?2:1;
+            foreach (var entry in Session.Catalog) if (Session.FactionActive(entry.Faction)) active+=entry.Tiers.Length>1&&!Construction.Native(entry)?2:1;
             if (rows.Count != active) RebuildCatalog();
             ResourceText.text = "MONEY  " + Session.Resources.Money + "     EXP  " + Session.Resources.Exp + "     UPGRADE POINTS  " + Session.Resources.UpgradePoints;
-            RankText.text = "NAVY  /  " + Session.RankName + "  (" + Session.RankNumber + "/5)  •  " +
+            RankText.text = (Session.PrimaryFaction==TowerDefence.Shared.Faction.Sky?"AIR FORCE":Session.PrimaryFaction.ToString().ToUpperInvariant())+"  /  " + Session.RankName + "  (" + Session.RankNumber + "/"+(Session.RanksFor(Session.PrimaryFaction)?.Ranks.Length??1)+")  •  " +
                 (Session.NextRankExp < 0 ? "MAXIMUM RANK" : Session.Resources.Exp + " / " + Session.NextRankExp + " EXP");
             RankProgress.SetValueWithoutNotify(Session.RankProgress);
             PlacementText.text = Preview.Entry != null ? Preview.Entry.DisplayName + "  •  " + Preview.Reason : string.IsNullOrEmpty(StatusText.text)?"Select a build card or inspect a tower.":StatusText.text;
             if(ConfirmPlacement!=null)ConfirmPlacement.interactable = Preview.Entry != null && Preview.Valid;
-            if(RotatePlacement!=null)RotatePlacement.interactable = Preview.Entry != null;
+            if(RotatePlacement!=null)RotatePlacement.interactable = Preview.Entry != null&&!Construction.Native(Preview.Entry);
             if(CancelPlacement!=null)CancelPlacement.interactable = Preview.Entry != null;
             if(errorUntil>Time.unscaledTime)PlacementText.text=StatusText.text;
             PlacementText.color=errorUntil>Time.unscaledTime?StatusText.color:Preview.Entry!=null?(Preview.Valid?new Color(.4f,.95f,.75f):new Color(1,.35f,.32f)):StatusText.color;
+            bool globalAvailable=false;foreach(var entry in Session.Catalog)if(Session.FactionActive(entry.Faction)&&!Construction.Native(entry)&&entry.Tiers.Length>1)globalAvailable=true;
+            UpgradeTab.interactable=globalAvailable;UpgradeTab.GetComponent<UnavailableActionFeedback>()?.Configure(this,"Air Force upgrades are individual. Select a Sky structure, then choose Upgrade.");
             foreach (var row in rows) row.Refresh(); Actions.Refresh();
+            if(SettingsBoard!=null)SettingsBoard.RefreshStyle();
+            Theme?.Apply();
         }
         private void RefreshComfort()
         {
             if(ComfortMovement!=null)
             {
                 ComfortMovement.interactable=comfort!=null;
-                ComfortMovement.GetComponentInChildren<TMP_Text>().text=comfort!=null&&comfort.SkipMovement?"Movement: Blink steps":"Movement: Smooth";
+                ComfortMovement.GetComponentInChildren<TMP_Text>(true).text=comfort!=null&&comfort.SkipMovement?"Movement: Blink steps":"Movement: Smooth";
             }
             if(ComfortDots!=null)
             {
                 ComfortDots.interactable=comfort!=null;
-                ComfortDots.GetComponentInChildren<TMP_Text>().text=comfort!=null&&comfort.MotionDots?"Rest-frame dots: On":"Rest-frame dots: Off";
+                ComfortDots.GetComponentInChildren<TMP_Text>(true).text=comfort!=null&&comfort.MotionDots?"Rest-frame dots: On":"Rest-frame dots: Off";
             }
         }
         public void ShowError(string message)=>OnFeedback(message,false);
@@ -135,7 +148,7 @@ namespace TowerDefence.Battlefield
         {
             if (Construction.State(entry, out var reason) != CatalogState.Available){ShowError(reason);return;}
             errorUntil=0;Construction.Select(null);
-            Preview.Begin(entry); Tutorials.ShowOnce(entry.IsFoundation ? "PlaceFoundation" : "PlaceTower");
+            Preview.Begin(entry); if(!Construction.Native(entry))Tutorials.ShowOnce(entry.IsFoundation ? "PlaceFoundation" : "PlaceTower");
             if(!CommanderOpen)HideForPlacement();
         }
         public void HideForPlacement()
@@ -147,11 +160,11 @@ namespace TowerDefence.Battlefield
         private void ShowTab(bool global)
         {
             if(AchievementsOpen)SetAchievements(false);
+            if(SettingsOpen)SetSettings(false);
             globalTabOpen=global;
             Construction.Select(null);
             ConstructionTab.SetActive(!global); GlobalTab.SetActive(global);
-            NavyTab.targetGraphic.color=global?new Color(.07f,.18f,.23f):new Color(.08f,.47f,.5f);
-            UpgradeTab.targetGraphic.color=global?new Color(.08f,.47f,.5f):new Color(.07f,.18f,.23f);
+            Theme?.Apply();
         }
         public void CycleTab()
         {
@@ -163,18 +176,32 @@ namespace TowerDefence.Battlefield
         public void HandleOverviewButton()
         {
             if(CommanderOpen)SetCommander(false);
-            else if(ManagementVisible)SetAchievements(!AchievementsOpen);
+            else if(ManagementVisible)
+            {
+                if(AchievementsOpen)SetSettings(true);
+                else if(SettingsOpen)SetSettings(false);
+                else SetAchievements(true);
+            }
             else SetCommander(true);
         }
         public void SetAchievements(bool value)
         {
+            if(value&&SettingsOpen)SetSettings(false);
             AchievementsOpen=value;
             if(!value&&!Tutorials.ManagedByGame&&Tutorials.Current!=null&&Tutorials.Current.Definition.Id=="Achievements")Tutorials.Close();
             if(AchievementBoard!=null){AchievementBoard.gameObject.SetActive(value);AchievementBoard.Refresh();}
-            ConstructionTab.SetActive(!value&&!globalTabOpen);GlobalTab.SetActive(!value&&globalTabOpen);
+            ConstructionTab.SetActive(!value&&!SettingsOpen&&!globalTabOpen);GlobalTab.SetActive(!value&&!SettingsOpen&&globalTabOpen);
             OnSelected(Construction.Selected);
             if(value)Tutorials.ShowOnce("Achievements");
             PlayToggleSound();
+        }
+        public void SetSettings(bool value)
+        {
+            if(value&&AchievementsOpen)SetAchievements(false);
+            SettingsOpen=value;
+            if(SettingsBoard!=null){SettingsBoard.gameObject.SetActive(value);if(value)SettingsBoard.RefreshStyle();}
+            ConstructionTab.SetActive(!value&&!AchievementsOpen&&!globalTabOpen);GlobalTab.SetActive(!value&&!AchievementsOpen&&globalTabOpen);
+            OnSelected(Construction.Selected);PlayToggleSound();
         }
         public void PlayToggleSound()
         {TowerDefence.Navy.NavyEffectPool.Instance?.Play(TowerDefence.Navy.NavyEffectId.PanelToggled,Interaction.PhysicalCamera.transform.position);}
@@ -193,9 +220,10 @@ namespace TowerDefence.Battlefield
             else
             {
                 if(AchievementsOpen)SetAchievements(false);
+                if(SettingsOpen)SetSettings(false);
                 HideForPlacement();
             }
-            ConstructionTab.SetActive(!AchievementsOpen&&!globalTabOpen); GlobalTab.SetActive(!AchievementsOpen&&globalTabOpen);
+            ConstructionTab.SetActive(!AchievementsOpen&&!SettingsOpen&&!globalTabOpen); GlobalTab.SetActive(!AchievementsOpen&&!SettingsOpen&&globalTabOpen);
             CommanderRoot.SetActive(value); CollapsedMinimap.SetActive(!value);
             if(Hud!=null)Hud.SetExpanded(value);
             PlayToggleSound();
@@ -207,6 +235,7 @@ namespace TowerDefence.Battlefield
             if(PanelContent.activeSelf&&(animation==null||!animation.IsHiding))
             {
                 if(AchievementsOpen)SetAchievements(false);
+                if(SettingsOpen)SetSettings(false);
                 if(CommanderOpen)SetCommander(false);
                 if(animation!=null)animation.Hide();else PanelContent.SetActive(false);return;
             }
@@ -216,6 +245,7 @@ namespace TowerDefence.Battlefield
         public void ShowPhysicalPanel(bool reposition=false)
         {
             if(AchievementsOpen)SetAchievements(false);
+            if(SettingsOpen)SetSettings(false);
             var animation=PanelContent.GetComponent<UiTransition>();
             if(reposition||!PanelContent.activeSelf||!positioned||(animation!=null&&animation.IsHiding))PositionNearPlayer();
             if(animation!=null)animation.Show();else PanelContent.SetActive(true);
@@ -237,11 +267,11 @@ namespace TowerDefence.Battlefield
         public void ConfirmSale()
         {
             var target = Construction.Selected;
-            if (target == null || !target.Alive) return;
+            if (target == null || !target.Selectable) return;
             var popup = Session.Game!=null&&Session.Game.isActiveAndEnabled&&Session.Game.State==NavyGameState.Tutorial?
                 Tutorials.ShowForGame("SellTower"):Tutorials.Show("SellTower");
             if (popup != null) popup.Confirmation("Sell " + target.Definition.DisplayName + "?",
-                "• Refund: " + target.Runtime.Stats.SellValue + " Money.\n• This structure will be removed.",
+                "• Refund: " + Construction.Refund(target) + " Money.\n• This structure will be removed.",
                 () => Construction.TrySell(target, out _));
         }
     }

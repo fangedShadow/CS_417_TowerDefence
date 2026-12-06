@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TowerDefence.Shared;
 using UnityEngine;
 
@@ -13,6 +14,8 @@ namespace TowerDefence.Battlefield
         public Transform StructureRoot;
         public HealthBarView TowerHealthPrefab;
         public PlacedStructure Selected { get; private set; }
+        public IEnumerable<PlacedStructure> Structures => StructureRoot.GetComponentsInChildren<PlacedStructure>();
+        public bool Native(ConstructionDefinition entry)=>Session.NativeConstruction!=null&&Session.NativeConstruction.Handles(entry);
         public event Action<PlacedStructure> SelectionChanged;
         public event Action<string, bool> Feedback;
         public event Action<ConstructionAction, PlacedStructure, ConstructionDefinition, Vector3> Completed;
@@ -23,7 +26,7 @@ namespace TowerDefence.Battlefield
             if(game!=null&&game.isActiveAndEnabled&&!game.CanManage)
             {
                 reason=game.State==NavyGameState.GameOver?"Game over — restart to begin a new session.":
-                    game.State==NavyGameState.FactionUnlock?"Confirm the faction region unlock before continuing.":"Choose Navy before managing defenses.";
+                    game.State==NavyGameState.FactionUnlock?"Confirm the faction region unlock before continuing.":"Choose a faction before managing defenses.";
                 return false;
             }
             reason=string.Empty;return true;
@@ -31,12 +34,14 @@ namespace TowerDefence.Battlefield
         public CatalogState State(ConstructionDefinition entry, out string reason)
         {
             reason = string.Empty;
+            if(Native(entry))return Session.NativeConstruction.State(entry,out reason);
             if(!CanManage(out reason))return CatalogState.Locked;
             if (entry == null || entry.Tiers.Length == 0 || !Session.FactionActive(entry.Faction))
             { reason = "Faction not available"; return CatalogState.Locked; }
             var tier = entry.Tiers[Session.GlobalTier(entry)];
             if (Session.RankNumberFor(entry.Faction) < tier.RequiredRank)
             { reason = "Requires rank " + tier.RequiredRank; return CatalogState.Locked; }
+            if (Session.Resources.Exp < tier.RequiredExp) { reason = "Requires " + tier.RequiredExp + " EXP"; return CatalogState.Locked; }
             if (tier.Stats == null) { reason = "Structure unavailable"; return CatalogState.Locked; }
             if (!Session.Resources.CanAfford(tier.Stats.PurchaseCost))
             { reason = "Need " + tier.Stats.PurchaseCost + " Money"; return CatalogState.Unaffordable; }
@@ -45,9 +50,10 @@ namespace TowerDefence.Battlefield
         public bool Validate(ConstructionDefinition entry, GridCell cell, out string reason)
         {
             if (State(entry, out reason) != CatalogState.Available) return false;
+            if(Native(entry)){reason=cell==null?"Aim at the sky grid":"";return cell!=null&&Session.NativeConstruction.ValidSite(Grid.World(cell));}
             if (cell == null || !cell.Definition.Buildable) { reason = "Not a buildable cell"; return false; }
             if(Session.Game!=null&&Session.Game.isActiveAndEnabled&&!Session.Game.Regions.Allows(entry,cell,Grid,out reason))return false;
-            if(Session.Game!=null&&Session.Game.isActiveAndEnabled&&Session.Game.Waves.IsShippingLane(Grid.World(cell)))
+            if(Session.Game!=null&&Session.Game.isActiveAndEnabled&&entry.Faction==Faction.Navy&&Session.Game.Waves.IsShippingLane(Grid.World(cell)))
             {reason="Keep the naval approach lanes clear";return false;}
             if (entry.IsFoundation)
             {
@@ -67,12 +73,17 @@ namespace TowerDefence.Battlefield
             if(Session.Game!=null&&Session.Game.isActiveAndEnabled&&!Session.Game.SpaceAvailable(entry,cell,out reason))return false;
             reason = string.Empty; return true;
         }
+        public Vector3 Position(ConstructionDefinition entry,GridCell cell)
+        {
+            if(!entry.IsFoundation&&entry.RequiresFoundation&&cell.Foundation!=null)return cell.Foundation.Foundation.TowerMount.position;
+            var point=Grid.World(cell);if(entry.Faction==Faction.Sky)point.y=entry.PlacementHeight;return point;
+        }
         private PlacedStructure Create(ConstructionDefinition entry, int tier, GridCell cell, Quaternion rotation)
         {
             var wrapper = new GameObject(entry.DisplayName + " L" + (tier + 1));
             wrapper.SetActive(false);
             wrapper.transform.SetParent(StructureRoot, false);
-            wrapper.transform.position = Grid.World(cell);
+            wrapper.transform.position = Position(entry,cell);
             wrapper.transform.rotation = rotation;
             if (!entry.IsFoundation && entry.RequiresFoundation)
             {
@@ -87,11 +98,13 @@ namespace TowerDefence.Battlefield
             // Awake of the source components runs when activated, before event/resource binding.
             wrapper.SetActive(true);
             instance.Bind(this, entry, tier, cell, runtime);
+            Session.Combat?.Bind(instance);
             return instance;
         }
         public bool TryBuild(ConstructionDefinition entry, GridCell cell, Quaternion rotation, out string reason)
         {
             if (busy) { reason = "Please wait"; return false; }
+            if(Native(entry))return cell!=null?Session.NativeConstruction.Build(entry,Grid.World(cell),out reason):NativeMissing(out reason);
             if (!Validate(entry, cell, out reason)) return Fail(reason);
             busy = true;
             try
@@ -111,11 +124,13 @@ namespace TowerDefence.Battlefield
         public bool GlobalUpgradeReason(ConstructionDefinition entry, out string reason)
         {
             if(!CanManage(out reason))return false;
+            if(Native(entry)){reason="Air Force uses individual EXP-gated upgrades";return false;}
             if (entry == null || !Session.FactionActive(entry.Faction)) { reason = "Faction unavailable"; return false; }
             int next = Session.GlobalTier(entry) + 1;
             if (next >= entry.Tiers.Length) { reason = "Maximum global tier reached"; return false; }
             var tier = entry.Tiers[next];
             if (Session.RankNumberFor(entry.Faction) < tier.RequiredRank) { reason = "Requires rank " + tier.RequiredRank; return false; }
+            if (Session.Resources.Exp < tier.RequiredExp) { reason = "Requires " + tier.RequiredExp + " EXP"; return false; }
             if (Session.Resources.UpgradePoints < tier.GlobalPointCost)
             { reason = "Need " + tier.GlobalPointCost + " Upgrade Points"; return false; }
             reason = string.Empty; return true;
@@ -140,6 +155,7 @@ namespace TowerDefence.Battlefield
         }
         public bool IndividualUpgradeReason(PlacedStructure target, out string reason)
         {
+            if(target!=null&&Native(target.Definition))return Session.NativeConstruction.CanUpgrade(target,out reason);
             if(!CanManage(out reason))return false;
             if (target != null && target.RecoverableWreck) { reason = "Repair this wreck before upgrading"; return false; }
             if (target == null || !target.Alive) { reason = "Select a surviving structure"; return false; }
@@ -147,6 +163,7 @@ namespace TowerDefence.Battlefield
             if (next >= target.Definition.Tiers.Length) { reason = "Maximum upgrade reached"; return false; }
             var tier = target.Definition.Tiers[next];
             if (Session.RankNumberFor(target.Definition.Faction) < tier.RequiredRank) { reason = "Requires rank " + tier.RequiredRank; return false; }
+            if (Session.Resources.Exp < tier.RequiredExp) { reason = "Requires " + tier.RequiredExp + " EXP"; return false; }
             if (Session.Resources.Money < tier.IndividualMoneyCost || Session.Resources.UpgradePoints < tier.IndividualPointCost)
             { reason = "Need " + tier.IndividualMoneyCost + " Money and " + tier.IndividualPointCost + " Upgrade Points"; return false; }
             reason = string.Empty; return true;
@@ -154,6 +171,7 @@ namespace TowerDefence.Battlefield
         public bool TryIndividualUpgrade(PlacedStructure target, out string reason)
         {
             if (busy) { reason = "Please wait"; return false; }
+            if(target!=null&&Native(target.Definition))return Session.NativeConstruction.Upgrade(target,out reason);
             if (!IndividualUpgradeReason(target, out reason)) return Fail(reason);
             busy = true;
             try
@@ -186,6 +204,7 @@ namespace TowerDefence.Battlefield
         }
         public bool TryRepair(PlacedStructure target, out string reason)
         {
+            if(target!=null&&Native(target.Definition))return Session.NativeConstruction.Repair(target,out reason);
             if(!CanManage(out reason))return Fail(reason);
             if (busy) { reason = "Please wait"; return false; }
             if (target == null || !target.Selectable) { reason = "Select a surviving structure"; return Fail(reason); }
@@ -204,6 +223,7 @@ namespace TowerDefence.Battlefield
         }
         public bool TrySell(PlacedStructure target, out string reason)
         {
+            if(target!=null&&Native(target.Definition))return Session.NativeConstruction.Sell(target,out reason);
             if(!CanManage(out reason))return Fail(reason);
             if (busy) { reason = "Please wait"; return false; }
             if (target == null || !target.Selectable) { reason = "Select a surviving structure"; return Fail(reason); }
@@ -240,7 +260,12 @@ namespace TowerDefence.Battlefield
             if (Selected == target) Select(null);
             Destroy(target.gameObject); Session?.NotifyChanged();
         }
-        public void Select(PlacedStructure target) { Selected = target; SelectionChanged?.Invoke(target); }
+        public void Select(PlacedStructure target) { Selected = target; Session.NativeConstruction?.Select(target);SelectionChanged?.Invoke(target); }
+        public int RepairPrice(PlacedStructure target)=>Native(target.Definition)?Session.NativeConstruction.RepairCost(target):target.Runtime.Stats.RepairCost;
+        public int Refund(PlacedStructure target)=>Native(target.Definition)?Session.NativeConstruction.SellValue(target):target.RecoverableWreck?0:target.Runtime.Stats.SellValue;
+        public void NotifyExternal(ConstructionAction action,PlacedStructure target,ConstructionDefinition definition,Vector3 point)
+        {Session.NotifyChanged();Completed?.Invoke(action,target,definition,point);}
+        private bool NativeMissing(out string reason){reason="Aim at a sky cell above the battlefield";return Fail(reason);}
         private bool Fail(string reason) { Feedback?.Invoke(reason, false); return false; }
     }
 }

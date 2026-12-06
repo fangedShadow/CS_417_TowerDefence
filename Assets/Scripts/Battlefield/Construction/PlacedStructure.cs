@@ -34,7 +34,7 @@ namespace TowerDefence.Battlefield
                 HealthBar=Instantiate(owner.TowerHealthPrefab,transform,false);
                 HealthBar.transform.position=new Vector3(Runtime.transform.position.x,top+.35f,Runtime.transform.position.z);
                 var panel=owner.Session.Game!=null?owner.Session.Game.Panel:FindAnyObjectByType<GamePanelController>();
-                HealthBar.Bind(Runtime.Health,panel!=null?panel.Interaction.PhysicalCamera:Camera.main,panel);
+                HealthBar.Label=definition.DisplayName+" L"+(tier+1);HealthBar.Bind(Runtime.Health,panel!=null?panel.Interaction.PhysicalCamera:Camera.main,panel);
             }
         }
         private void OnDied() { if (!retired && owner != null && !RecoverableWreck) owner.StructureDestroyed(this); }

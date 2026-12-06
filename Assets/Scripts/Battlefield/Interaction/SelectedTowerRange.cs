@@ -26,6 +26,7 @@ namespace TowerDefence.Battlefield
         {
             if(ring==null)return;var selected=Construction.Selected;Radius=EffectiveRadius(selected);ring.SetActive(Radius>0);
             if(Radius<=0)return;
+            if(selected.Cell==null){ring.SetActive(false);return;} // Native air towers draw their original sky-level range ring.
             var position=selected.transform.position;position.y=Construction.Grid.World(selected.Cell).y+.06f;
             ring.transform.position=position;ring.transform.localScale=Vector3.one*(2*Radius/.9f);
         }

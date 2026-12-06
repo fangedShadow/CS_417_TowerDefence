@@ -13,12 +13,12 @@ namespace TowerDefence.Battlefield
         public void Refresh()
         {
             if(achievements==null)return;
-            Heading.text=$"NAVY ACHIEVEMENTS  {achievements.CompletedCount} / {achievements.Catalog.Entries.Length}";
-            for(int i=0;i<Rows.Length&&i<achievements.Catalog.Entries.Length;i++)
+            Heading.text=$"ACHIEVEMENTS  {achievements.CompletedCount} / {achievements.Entries.Count}";
+            for(int i=0;i<Rows.Length&&i<achievements.Entries.Count;i++)
             {
-                var entry=achievements.Catalog.Entries[i];bool done=achievements.Completed(i);
-                Rows[i].text=$"<b>{entry.Title}</b>  {(done?"COMPLETE":achievements.Progress(i)+" / "+entry.Target)}\n{entry.Description}\n+{entry.Exp} EXP  |  +{entry.UpgradePoints} Upgrade Points";
-                Rows[i].color=done?new Color(.5f,1,.8f):new Color(.86f,.94f,1);
+                var entry=achievements.Entries[i];bool done=achievements.Completed(i);
+                Rows[i].text=$"<b>{entry.Title}</b>  {(!entry.Assigned?"LOCKED":done?"COMPLETE":achievements.Progress(i)+" / "+entry.Target)}\n{entry.Description}"+(entry.Assigned?$"\n+{entry.Exp} EXP  |  +{entry.UpgradePoints} Upgrade Points":"");
+                Rows[i].color=!entry.Assigned?new Color(.6f,.68f,.73f):done?new Color(.5f,1,.8f):new Color(.86f,.94f,1);
             }
         }
         void OnDestroy(){if(achievements!=null)achievements.Changed-=Refresh;}

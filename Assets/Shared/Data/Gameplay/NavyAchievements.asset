@@ -49,8 +49,8 @@ MonoBehaviour:
     Exp: 80
     UpgradePoints: 2
   - Id: kills
-    Title: Sea legend
-    Description: Defeat 100 enemy ships.
+    Title: Battlefield legend
+    Description: Defeat 100 enemies.
     Task: 5
     Target: 100
     Exp: 150
@@ -69,3 +69,28 @@ MonoBehaviour:
     Target: 25
     Exp: 200
     UpgradePoints: 5
+  Difficulties:
+  - Faction: 1
+    StartingElite: 6
+    SecondElite: 3
+    FinalElite: 4
+    StartingKills: 150
+    SecondKills: 75
+    PaidRepairs: 10
+    Wave: 25
+  - Faction: 0
+    StartingElite: 6
+    SecondElite: 4
+    FinalElite: 5
+    StartingKills: 200
+    SecondKills: 90
+    PaidRepairs: 10
+    Wave: 25
+  - Faction: 2
+    StartingElite: 4
+    SecondElite: 3
+    FinalElite: 4
+    StartingKills: 150
+    SecondKills: 60
+    PaidRepairs: 8
+    Wave: 20

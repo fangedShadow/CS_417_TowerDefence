@@ -14,6 +14,8 @@ namespace TowerDefence.AirForce
         public string Reason { get; private set; } = string.Empty;
         public event Action<AirTowerType> Began;
         public event Action Ended;
+        public event Action Changed;
+        public GameObject Ghost=>ghost;
 
         private AirGame game;
         private GameObject ghost;
@@ -124,6 +126,7 @@ namespace TowerDefence.AirForce
                 for (int i = 0; i < mats.Length; i++) mats[i] = material;
                 r.sharedMaterials = mats;
             }
+            Changed?.Invoke();
             if (ring != null) ring.SetColor(Valid ? new Color(.4f, 1f, .6f, .8f) : new Color(1f, .35f, .3f, .8f));
             if (label != null)
             {
