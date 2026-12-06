@@ -39,8 +39,8 @@ namespace TowerDefence.Battlefield
         void Selection(PlacedStructure target)
         {
             if(selected!=null)selected.Hide();selected=null;
-            if(target==null||target.Definition.Faction!=Faction.Navy){if(hovered!=null)hovered.Show(new Color(.05f,.8f,1),.04f);return;}
-            selected=target.Runtime.GetComponent<NavyOutlineTarget>();selected?.Show(new Color(1,.83f,.22f),panel.CommanderOpen?.18f:.06f);
+            if(target==null){if(hovered!=null)hovered.Show(new Color(.05f,.8f,1),.04f);return;}
+            selected=target.Runtime.GetComponent<NavyOutlineTarget>()??target.Runtime.gameObject.AddComponent<NavyOutlineTarget>();selected?.Show(new Color(1,.83f,.22f),panel.CommanderOpen?.18f:.06f);
         }
         void Hover(PlacedStructure target)
         {
@@ -56,7 +56,7 @@ namespace TowerDefence.Battlefield
         }
         void Completed(ConstructionAction action,PlacedStructure target,ConstructionDefinition definition,Vector3 position)
         {
-            if(definition==null||definition.Faction!=Faction.Navy)return;
+            if(definition==null)return;
             var id=action==ConstructionAction.Repaired?NavyEffectId.Repaired:action==ConstructionAction.Sold?NavyEffectId.Sold:
                 action==ConstructionAction.GlobalUpgrade||action==ConstructionAction.IndividualUpgrade?NavyEffectId.Upgraded:
                 definition.IsFoundation?NavyEffectId.FoundationBuilt:definition.Kind==TowerKind.Turret?NavyEffectId.TurretBuilt:

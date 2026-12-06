@@ -16,6 +16,8 @@ namespace TowerDefence.AirForce
         public static AirGame Instance { get; private set; }
 
         public AirFactionConfig Config;
+        public bool SharedCampaign;
+        public event Action<AirEnemy> CampaignEnemyKilled;
         [Tooltip("The shared Battlefield headquarters. Found automatically when left empty.")]
         public CenterBase Base;
         [Tooltip("Point that breaching aircraft dive into. Defaults to the base itself.")]
@@ -38,9 +40,11 @@ namespace TowerDefence.AirForce
         public int Kills { get; private set; }
         public int Breaches { get; private set; }
         public int TowersBuilt { get; private set; }
-        public int TotalExpEarned { get; private set; }
+        private int earnedExp;
+        public int TotalExpEarned => SharedCampaign&&Resources!=null?Resources.Exp:earnedExp;
         public bool Endless { get; private set; }
-        public bool CanManage => State != AirGameState.GameOver;
+        public Func<bool> CampaignCanManage,CampaignFactionActive,CampaignPrimary;
+        public bool CanManage => State != AirGameState.GameOver&&(!SharedCampaign||CampaignCanManage==null||CampaignCanManage());
 
         public event Action Changed;
         public event Action<AirGameState> StateChanged;
@@ -85,6 +89,7 @@ namespace TowerDefence.AirForce
 
         private void Start()
         {
+            if(SharedCampaign)return;
             if (Base != null)
             {
                 Base.Health.Damaged += OnBaseDamaged;
@@ -98,6 +103,8 @@ namespace TowerDefence.AirForce
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if(Resources!=null)Resources.Changed-=OnResourcesChanged;
+            if(SharedCampaign)return;
             if (Base != null)
             {
                 Base.Health.Damaged -= OnBaseDamaged;
@@ -114,15 +121,41 @@ namespace TowerDefence.AirForce
             return root;
         }
 
+        public void JoinCampaign(PlayerResources resources, CenterBase objective, Transform aim)
+        {
+            Resources.Changed-=OnResourcesChanged;
+            Resources=resources;Resources.Changed+=OnResourcesChanged;
+            Base=objective;BaseAim=aim;
+        }
+        public void EnableCampaignPresentation()
+        {
+            Preview=GetComponent<AirPlacementPreview>()??gameObject.AddComponent<AirPlacementPreview>();
+            Input=GetComponent<AirInput>()??gameObject.AddComponent<AirInput>();
+            Tutorials=GetComponent<AirTutorials>()??gameObject.AddComponent<AirTutorials>();
+        }
+        public void ReportCampaignWaveStarted(int wave)=>WaveStarted?.Invoke(wave);
+        public void ReportCampaignWaveCleared(int wave)
+        {
+            WaveCleared?.Invoke(wave);
+            if(CampaignPrimary!=null&&CampaignPrimary()&&wave>=Config.CampaignWaves&&!victoryShown)
+            {
+                victoryShown=true;
+                Tutorials.ShowModal("Airspace secured!","You held the skies for "+wave+" waves. Keep going in Endless mode or restart the campaign.","Continue (Endless)",()=>{Endless=true;NotifyChanged();},"Restart",Restart);
+            }
+        }
+        public void RefreshCampaignUnlocks()=>OnResourcesChanged();
+        public void SyncCampaignState(bool active, bool gameOver) => SetState(gameOver?AirGameState.GameOver:active?AirGameState.WaveActive:AirGameState.Preparation);
+
         public Vector3 BaseAimPoint => BaseAim != null ? BaseAim.position : Vector3.zero;
         public float BaseHealthFraction => Base != null ? Base.Health.CurrentHealth / Base.Health.MaxHealth : 0;
 
         public bool IsUnlocked(AirTowerType type, int level = 1) =>
-            type != null && type.HasLevel(level) && TotalExpEarned >= type.Level(level).RequiredExp;
+            type != null && type.HasLevel(level) && (SharedCampaign?Resources.Exp:TotalExpEarned) >= type.Level(level).RequiredExp;
 
         // ---------- Waves ----------
         public bool TryStartWave()
         {
+            if (SharedCampaign) return false;
             if (State == AirGameState.GameOver) { Feedback.Error("Game over. Restart to play again."); return false; }
             if (State == AirGameState.WaveActive) { Feedback.Error("A wave is already in progress."); return false; }
             if (AirTower.Active.Count == 0) { Feedback.Error("Build at least one Sky structure before launching a wave."); return false; }
@@ -165,6 +198,7 @@ namespace TowerDefence.AirForce
             GrantExp(exp);
             Feedback.EnemyDestroyed(enemy, money, exp);
             EnemyKilled?.Invoke(enemy);
+            if(SharedCampaign)CampaignEnemyKilled?.Invoke(enemy);
         }
 
         public void ReportBreach(AirEnemy enemy, float damage)
@@ -172,7 +206,7 @@ namespace TowerDefence.AirForce
             if (State == AirGameState.GameOver || Base == null) return;
             Breaches++;
             Base.Health.TakeDamage(new DamageInfo(damage, DamageKind.Energy, enemy));
-            Feedback.BaseHit(BaseAimPoint, damage);
+            if(!SharedCampaign)Feedback.BaseHit(BaseAimPoint, damage);
             BaseBreached?.Invoke(enemy);
             NotifyChanged();
         }
@@ -194,17 +228,18 @@ namespace TowerDefence.AirForce
         public void GrantExp(int amount)
         {
             if (amount <= 0) return;
-            TotalExpEarned += amount;
+            earnedExp += amount;
             Resources.AddExp(amount);
         }
 
         private void OnResourcesChanged()
         {
+            if(SharedCampaign&&CampaignFactionActive!=null&&!CampaignFactionActive()){NotifyChanged();return;}
             foreach (var type in Config.Towers)
             {
                 if (type == null || announcedUnlocks.Contains(type) || !IsUnlocked(type)) continue;
                 announcedUnlocks.Add(type);
-                Feedback.Unlocked(type);
+                if(!SharedCampaign)Feedback.Unlocked(type);
                 TypeUnlocked?.Invoke(type);
             }
             NotifyChanged();

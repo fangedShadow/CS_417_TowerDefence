@@ -15,5 +15,5 @@ MonoBehaviour:
   Id: BuyTower
   Title: Building panel
   Pages:
-  - "\u2022 Y: open/close Buildings.\n\u2022 X in this panel: Buildings / Achievements.\n\u2022
+  - "\u2022 Y: open/close Buildings.\n\u2022 X in this panel: Buildings / Achievements / Settings.\n\u2022
     Choose a card; aim and press trigger.\n\u2022 Grip: cancel placement."

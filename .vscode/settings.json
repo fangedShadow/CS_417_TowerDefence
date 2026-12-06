@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "CS_417_TowerDefence.slnx"
+    "dotnet.defaultSolution": "CS417_TowerDefence.slnx"
 }

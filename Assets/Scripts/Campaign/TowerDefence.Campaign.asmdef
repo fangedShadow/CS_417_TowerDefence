@@ -1,0 +1,11 @@
+{
+  "name": "TowerDefence.Campaign",
+  "references": [
+    "TowerDefence.Battlefield",
+    "TowerDefence.Army",
+    "TowerDefence.AirForce",
+    "TowerDefence.Shared",
+    "TowerDefence.Navy",
+    "TowerDefence.Army.Integration"
+  ]
+}

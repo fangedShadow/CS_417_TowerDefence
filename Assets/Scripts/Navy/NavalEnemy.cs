@@ -40,7 +40,9 @@ namespace TowerDefence.Navy
         private void OnEnable(){health.Damaged+=Damaged;health.Died+=Died;}
         public void BindAssault(Vector3[] waterRoute,CenterBase target,Vector3 targetPoint,NavyProjectile projectile,Vector3 muzzle)
         {
-            route=waterRoute;waypoint=1;objective=target;attackPoint=targetPoint;ammunition=projectile;muzzleLocal=muzzle;
+            route=waterRoute;waypoint=1;
+            if(route!=null&&route.Length>1){var heading=route[1]-route[0];heading.y=0;if(heading.sqrMagnitude>.001f)transform.rotation=Quaternion.LookRotation(heading);}
+            objective=target;attackPoint=targetPoint;ammunition=projectile;muzzleLocal=muzzle;
             CancelBurst();attackRemaining=0;towerScanRemaining=0;passingTower=null;playerDamage=false;AttackCount=0;AssaultActive=route!=null&&route.Length>1&&target!=null&&projectile!=null;
         }
         private void Update()=>AdvanceAssault(Time.deltaTime);
@@ -65,15 +67,28 @@ namespace TowerDefence.Navy
             }
             AdvanceBurst(deltaTime);
             AttackPassingTower(deltaTime);
-            if(waypoint>=route.Length)waypoint=route.Length-1;
-            var destination=route[waypoint];
-            if(waypoint==route.Length-1)
+            // Spend the entire frame's distance, including across closely sampled curve points.
+            // This keeps ship speed independent of route sample density and frame rate.
+            Vector3 before=transform.position;
+            float remaining=Runtime.MovementSpeed*deltaTime;
+            while(remaining>0&&waypoint<route.Length)
             {
-                var direction=heading.normalized;destination=attackPoint-direction*(range*.95f);destination.y=transform.position.y;
+                var destination=route[waypoint];destination.y=transform.position.y;
+                if(waypoint==route.Length-1)
+                {
+                    var direction=attackPoint-transform.position;direction.y=0;
+                    destination=attackPoint-direction.normalized*(range*.95f);destination.y=transform.position.y;
+                }
+                float distance=Vector3.Distance(transform.position,destination);
+                float step=Mathf.Min(distance,remaining);
+                transform.position=Vector3.MoveTowards(transform.position,destination,step);
+                remaining-=step;
+                if(distance>step+.0001f)break;
+                if(waypoint==route.Length-1)break;
+                waypoint++;
             }
-            MoveTowards(destination,deltaTime);
-            var offset=destination-transform.position;offset.y=0;
-            if(offset.sqrMagnitude<.08f*.08f&&waypoint<route.Length-1)waypoint++;
+            Velocity=(transform.position-before)/deltaTime;
+            FaceVelocity(deltaTime);
         }
         public void StopAssault(){CancelBurst();AssaultActive=false;objective=null;Velocity=Vector3.zero;HasAttackTarget=false;}
         void AttackPassingTower(float deltaTime)
@@ -146,12 +161,15 @@ namespace TowerDefence.Navy
         {
             if (!isActiveAndEnabled || !Runtime.IsAlive || deltaTime <= 0) return;
             destination.y = transform.position.y;
-            Vector3 heading = destination - transform.position;
-            if (heading.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(heading);
             Vector3 before=transform.position;
             transform.position = Vector3.MoveTowards(transform.position, destination,
                 Runtime.MovementSpeed * deltaTime);
             Velocity=(transform.position-before)/deltaTime;
+            FaceVelocity(deltaTime);
+        }
+        void FaceVelocity(float deltaTime)
+        {
+            if(Velocity.sqrMagnitude>.001f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(Velocity),110*deltaTime);
         }
     }
 }

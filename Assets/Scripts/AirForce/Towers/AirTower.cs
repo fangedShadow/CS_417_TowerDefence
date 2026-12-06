@@ -71,7 +71,7 @@ namespace TowerDefence.AirForce
         private void Start()
         {
             var game = AirGame.Instance;
-            if (game == null) return;
+            if (game == null || game.SharedCampaign) return;
             float top = 1.6f;
             foreach (var r in GetComponentsInChildren<MeshRenderer>())
                 top = Mathf.Max(top, r.bounds.max.y - transform.position.y);

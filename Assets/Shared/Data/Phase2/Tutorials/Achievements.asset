@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Achievements
   m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.TutorialDefinition
   Id: Achievements
-  Title: Fleet achievements
+  Title: Faction achievements
   Pages:
-  - "\u2022 Overview: choose the Achievements button.\n\u2022 Y panel: X switches
-    Buildings / Achievements.\n\u2022 Complete fleet milestones for EXP and Upgrade Points.\n\u2022
-    Each reward is granted once per run."
+  - "\u2022 X on the Y panel: Buildings / Achievements / Settings.\n\u2022 5 goals
+    for your starting faction, 2 for your second, 1 for your final faction.\n\u2022
+    Goals match each faction\u2019s tiers and unlock stage.\n\u2022 Each achievement
+    pays EXP and Upgrade Points once per run."

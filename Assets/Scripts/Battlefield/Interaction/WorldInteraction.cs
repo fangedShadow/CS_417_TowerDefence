@@ -84,6 +84,7 @@ namespace TowerDefence.Battlefield
         }
         public void HandleRay(Ray ray, bool pressed)
         {
+            if(Construction.Session.NativeConstruction!=null&&Construction.Session.NativeConstruction.HandleRay(ray,pressed))return;
             // Player-only safety walls must not obstruct construction or selection rays.
             if (!Physics.Raycast(ray, out var hit, 250, ~(1 << 2 | 1 << 5 | 1 << 8 | 1 << 9), QueryTriggerInteraction.Collide)){SetHover(null);return;}
             var pickup=hit.collider.GetComponentInParent<ResourcePickup>();

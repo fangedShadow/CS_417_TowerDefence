@@ -1,4 +1,5 @@
 using UnityEngine;
+using TowerDefence.Shared;
 using UnityEngine.UI;
 
 namespace TowerDefence.Battlefield
@@ -32,23 +33,25 @@ namespace TowerDefence.Battlefield
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();if(MapCamera==null)return;
-            if(ShowConstruction&&Preview!=null&&Preview.Entry!=null&&Construction!=null)
+            if(ShowConstruction&&Preview!=null&&Preview.Entry!=null&&Construction!=null&&Construction.Native(Preview.Entry))
+                foreach(var point in Construction.Session.NativeConstruction.Sites)
+                    if(MapPoint(point,out var p)){float size=rectTransform.rect.height*4/(2*MapCamera.orthographicSize)*.42f;Quad(mesh,p,new Vector2(size,size),Construction.Session.NativeConstruction.ValidSite(point)?new Color(.1f,.95f,.7f,.38f):new Color(1,.2f,.2f,.08f));}
+            if(ShowConstruction&&Preview!=null&&Preview.Entry!=null&&Construction!=null&&!Construction.Native(Preview.Entry))
                 foreach(var cell in Construction.Grid.Cells)
                 {
-                    if(cell.Definition.Surface!=BuildSurface.Water||!MapPoint(Construction.Grid.World(cell),out var p))continue;
+                    if(cell.Definition.Surface!=(Preview.Entry.Faction==Faction.Navy?BuildSurface.Water:BuildSurface.Land)||!MapPoint(Construction.Grid.World(cell),out var p))continue;
                     bool valid=Construction.Validate(Preview.Entry,cell,out _);
                     float size=rectTransform.rect.height*Construction.Grid.CellSize/(2*MapCamera.orthographicSize)*.42f;
                     var tint=cell==Preview.HoveredCell?new Color(1,.85f,.2f,.65f):valid?new Color(.1f,.95f,.7f,.38f):new Color(1,.2f,.2f,.08f);
                     Quad(mesh,p,new Vector2(size,size),tint);
                 }
             if(Construction!=null)
-                foreach(var cell in Construction.Grid.Cells)
+                foreach(var tower in Construction.Structures)
                 {
-                    var tower=cell.Structure!=null?cell.Structure:cell.Foundation;
-                    if(tower==null||!tower.Alive||!MapPoint(tower.transform.position,out var p))continue;
+                    if(tower==null||!tower.Selectable||!MapPoint(tower.transform.position,out var p))continue;
                     Diamond(mesh,p,3.5f,new Color(.025f,.08f,.1f));
                     Diamond(mesh,p,2.5f,tower==Construction.Selected?Color.white:new Color(.1f,.95f,.86f));
-                    if(ShowConstruction&&cell.Structure!=null)
+                    if(ShowConstruction&&!tower.Definition.IsFoundation)
                     {
                         Quad(mesh,p+Vector2.up*7,new Vector2(6,1.5f),new Color(.02f,.07f,.09f));
                         float fraction=tower.Runtime.CurrentHealth/tower.Runtime.Health.MaxHealth;
@@ -72,7 +75,7 @@ namespace TowerDefence.Battlefield
                 }
             }
             if(Waves!=null)
-                foreach(var enemy in Waves.ActiveEnemies)
+                foreach(var enemy in Waves.AllEnemies)
                     if(enemy!=null&&MapPoint(enemy.transform.position,out var p))
                     {Diamond(mesh,p,4,new Color(.18f,.025f,.04f));Diamond(mesh,p,2.8f,new Color(1,.32f,.27f));}
             if(Base!=null&&Base.SharedBase!=null&&MapPoint(Base.SharedBase.transform.position,out var home))

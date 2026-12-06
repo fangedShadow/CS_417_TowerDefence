@@ -20,7 +20,7 @@ namespace TowerDefence.Battlefield
         readonly HashSet<BattlefieldRegion> unlocked=new HashSet<BattlefieldRegion>{BattlefieldRegion.MainBase};
         public event Action Changed;
         public bool IsUnlocked(BattlefieldRegion region)=>unlocked.Contains(region);
-        public bool GameplayImplemented(Faction faction)=>faction==Faction.Navy;
+        public bool GameplayImplemented(Faction faction)=>Enum.IsDefined(typeof(Faction),faction);
         public void ResetRegions(){unlocked.Clear();unlocked.Add(BattlefieldRegion.MainBase);Refresh();}
         public void Unlock(Faction faction)
         {
@@ -71,6 +71,9 @@ namespace TowerDefence.Battlefield
             var region=cell!=null?At(grid.World(cell)):null;
             if(region==null||!IsUnlocked(region.Value)){reason=region!=null?region+" region is locked":"Outside the battlefield";return false;}
             if(entry.Faction==Faction.Navy&&region!=BattlefieldRegion.Ocean){reason="Navy construction requires the ocean region";return false;}
+            if(entry.Faction!=Faction.Navy&&region==BattlefieldRegion.Ocean){reason="Army and Air Force construction requires land regions";return false;}
+            if(entry.Faction==Faction.Army&&region!=BattlefieldRegion.LeftLand&&region!=BattlefieldRegion.CenterLand&&region!=BattlefieldRegion.RightLand){reason="Army construction requires an unlocked land region";return false;}
+            if(entry.Faction==Faction.Sky&&region!=BattlefieldRegion.RightLand&&region!=BattlefieldRegion.CenterLand){reason="Air Force construction requires Air Force land";return false;}
             reason=string.Empty;return true;
         }
     }
