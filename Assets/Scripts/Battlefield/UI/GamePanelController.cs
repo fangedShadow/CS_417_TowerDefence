@@ -121,7 +121,7 @@ namespace TowerDefence.Battlefield
             if(ComfortDots!=null)
             {
                 ComfortDots.interactable=comfort!=null;
-                ComfortDots.GetComponentInChildren<TMP_Text>().text=comfort!=null&&comfort.MotionDots?"Motion dots: On":"Motion dots: Off";
+                ComfortDots.GetComponentInChildren<TMP_Text>().text=comfort!=null&&comfort.MotionDots?"Rest-frame dots: On":"Rest-frame dots: Off";
             }
         }
         public void ShowError(string message)=>OnFeedback(message,false);
