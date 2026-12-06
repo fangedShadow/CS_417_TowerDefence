@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f151df1d07cec7dc8891eca4ffecab3, type: 3}
+  m_Name: Bunker
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.ConstructionDefinition
+  Id: Army_Bunker
+  DisplayName: Bunker
+  Faction: 0
+  Kind: 0
+  RequiresFoundation: 0
+  SupportedTowerKinds: 
+  Tiers:
+  - Prefab: {fileID: 537462687188913684, guid: 5fdd10d64df1a6e469c76c19259aab99, type: 3}
+    Thumbnail: {fileID: 0}
+    RequiredRank: 1
+    GlobalMoneyCost: 0
+    GlobalPointCost: 0
+    IndividualMoneyCost: 0
+    IndividualPointCost: 0
+  - Prefab: {fileID: 2964137857914726036, guid: aa8aa48863078e2409e89000bdd3fbe9, type: 3}
+    Thumbnail: {fileID: 0}
+    RequiredRank: 2
+    GlobalMoneyCost: 0
+    GlobalPointCost: 2
+    IndividualMoneyCost: 66
+    IndividualPointCost: 1

@@ -12,6 +12,12 @@ namespace TowerDefence.Battlefield
     [DefaultExecutionOrder(-100)]
     public sealed class PlayableNavyGame : MonoBehaviour
     {
+        public const string ArmyScenePath = "Assets/Scenes/Army/ArmyDefense.unity";
+        public bool ArmyStartAvailable => Application.CanStreamedLevelBeLoaded(ArmyScenePath);
+        public const string AirForceScenePath = "Assets/Scenes/AirForce.unity";
+        public bool AirForceStartAvailable => Application.CanStreamedLevelBeLoaded(AirForceScenePath);
+        public bool CanStartFaction(Faction faction) => faction==Faction.Army?ArmyStartAvailable:faction==Faction.Sky?AirForceStartAvailable:Regions.GameplayImplemented(faction);
+        private bool changingFactionScene;
         public NavyGameSettings Settings;
         public BattlefieldSession Session;
         public ConstructionController Construction;
@@ -47,15 +53,24 @@ namespace TowerDefence.Battlefield
         }
         public bool ChooseStartingFaction(Faction faction)
         {
-            if(State!=NavyGameState.FactionSelection||!Regions.GameplayImplemented(faction))return false;
+            if(State!=NavyGameState.FactionSelection||changingFactionScene)return false;
+            if(faction==Faction.Army||faction==Faction.Sky)
+            {
+                if(!CanStartFaction(faction))return false;
+                changingFactionScene=true;
+                StartingFaction=faction;
+                SceneManager.LoadSceneAsync(faction==Faction.Army?ArmyScenePath:AirForceScenePath,LoadSceneMode.Single);
+                return true;
+            }
+            if(!Regions.GameplayImplemented(faction))return false;
             StartingFaction=faction;Regions.Unlock(faction);Session.RegisterFaction(faction);SetState(NavyGameState.Tutorial);Tutorial.Begin();return true;
         }
         public void ShowFactionSelection()
         {
             var popup=Panel.Tutorials.ShowForGame("ChooseFaction");if(popup==null)return;
             popup.Present("Choose your faction",
-                "Choose Navy to defend the ocean.\nArmy and Air Force are coming soon.",
-                "Navy — Play",()=>ChooseStartingFaction(Faction.Navy),"Army",null,"Sky / Air Force",null);
+                "Choose Navy, Army, or Air Force to start that faction's defense.",
+                "Navy — Play",()=>ChooseStartingFaction(Faction.Navy),"Army — Play",ArmyStartAvailable?(Action)(()=>ChooseStartingFaction(Faction.Army)):null,"Sky / Air Force",AirForceStartAvailable?(Action)(()=>ChooseStartingFaction(Faction.Sky)):null);
             popup.GetComponent<FactionSelectionView>()?.Show(this);
         }
         public void FinishTutorial(){if(State==NavyGameState.Tutorial&&Tutorial.Completed)SetState(NavyGameState.Preparation);}

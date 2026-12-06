@@ -1,0 +1,4 @@
+{
+  "name": "TowerDefence.Army.Integration",
+  "references": ["TowerDefence.Army", "TowerDefence.Shared", "TowerDefence.Battlefield", "Unity.InputSystem", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.XR.Interaction.Toolkit", "Unity.XR.CoreUtils"]
+}

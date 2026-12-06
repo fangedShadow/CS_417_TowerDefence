@@ -468,7 +468,7 @@ namespace TowerDefence.Tests
             {
                 var popup=panel.Tutorials.Current;var cards=popup.GetComponent<FactionSelectionView>();
                 Assert.That(cards,Is.Not.Null);Assert.That(cards.Cards.activeSelf,Is.True);Assert.That(popup.Body.gameObject.activeSelf,Is.False);
-                Assert.That(cards.Navy.interactable,Is.True);Assert.That(cards.Army.interactable||cards.AirForce.interactable,Is.False);
+                Assert.That(cards.Navy.interactable,Is.True);Assert.That(cards.Army.interactable,Is.EqualTo(game.ArmyStartAvailable));Assert.That(cards.AirForce.interactable,Is.EqualTo(game.AirForceStartAvailable));
                 var navy=cards.Navy.GetComponent<UnityEngine.UI.Image>().color;var army=cards.Army.GetComponent<UnityEngine.UI.Image>().color;var air=cards.AirForce.GetComponent<UnityEngine.UI.Image>().color;
                 Assert.That(navy.b,Is.GreaterThan(navy.r));Assert.That(army.g,Is.GreaterThan(army.r));Assert.That(Mathf.Abs(air.r-air.b),Is.LessThan(.1f));Assert.That(air.maxColorComponent,Is.LessThan(.8f));
                 foreach(var button in new[]{cards.Navy,cards.Army,cards.AirForce})
@@ -477,7 +477,7 @@ namespace TowerDefence.Tests
                     Assert.That(button.GetComponentInChildren<TMPro.TMP_Text>().text,Does.Contain("\n"));
                 }
                 yield return new WaitForSecondsRealtime(.2f);
-                cards.Army.onClick.Invoke();Assert.That(game.State,Is.EqualTo(NavyGameState.FactionSelection));
+                Assert.That(game.State,Is.EqualTo(NavyGameState.FactionSelection));
                 cards.Navy.onClick.Invoke();Assert.That(game.State,Is.EqualTo(NavyGameState.Tutorial));
                 var controls=copy.Tutorial.Single(t=>t.PopupId=="CommanderMode");var management=copy.Tutorial.Single(t=>t.PopupId=="BuyTower");
                 Assert.That(controls.Instructions.Split('\n').Length,Is.LessThanOrEqualTo(3));Assert.That(management.Instructions.Split('\n').Length,Is.LessThanOrEqualTo(4));

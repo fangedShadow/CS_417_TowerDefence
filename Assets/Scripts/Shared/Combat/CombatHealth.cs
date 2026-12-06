@@ -7,12 +7,14 @@ namespace TowerDefence.Shared
     public sealed class CombatHealth : MonoBehaviour, IDamageable
     {
         [SerializeField] private bool destroyOnDeath = true;
+        [SerializeField] private bool repairableAfterDeath;
         [SerializeField] private float currentHealth;
         [SerializeField] private float maxHealth = 100;
         private float armor, kineticResistance, energyResistance, poisonResistance;
         public float CurrentHealth => currentHealth;
         public float MaxHealth => maxHealth;
         public bool IsAlive => currentHealth > 0;
+        public bool RepairableAfterDeath => repairableAfterDeath;
         public event Action<DamageInfo> Damaged;
         public event Action Died;
         public event Action Changed;
@@ -41,12 +43,12 @@ namespace TowerDefence.Shared
             if (!IsAlive)
             {
                 Died?.Invoke();
-                if (destroyOnDeath) Destroy(gameObject);
+                if (destroyOnDeath && !repairableAfterDeath) Destroy(gameObject);
             }
         }
         public void Repair(float amount)
         {
-            if (IsAlive) { currentHealth = Mathf.Min(maxHealth, currentHealth + Mathf.Max(0, amount)); Changed?.Invoke(); }
+            if (IsAlive || repairableAfterDeath) { currentHealth = Mathf.Min(maxHealth, currentHealth + Mathf.Max(0, amount)); Changed?.Invoke(); }
         }
         // Construction replacement preserves the surviving instance's health percentage.
         public void PreserveReplacementHealth(float fraction)

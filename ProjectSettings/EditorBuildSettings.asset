@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Main.unity
     guid: 0eed1682318d9402ea337b60f7116fba
   - enabled: 1
+    path: Assets/Scenes/Army/ArmyDefense.unity
+    guid: 6eb39cdfc5cc01448956f2833226fc64
+  - enabled: 1
     path: Assets/Scenes/AirForce.unity
     guid: ec60bc750f610b641ba62c1cb021e84d
   m_configObjects:

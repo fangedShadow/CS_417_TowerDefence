@@ -1,0 +1,51 @@
+{
+    "Title": "Army campaign",
+    "Repeat": true,
+    "Waves": [
+        {
+            "EnemyIndex": 0,
+            "RouteStartIndex": 0,
+            "Count": 6,
+            "Interval": 2.0,
+            "HealthMultiplier": 1.0,
+            "SpeedMultiplier": 1.0,
+            "RewardMoney": 60
+        },
+        {
+            "EnemyIndex": 1,
+            "RouteStartIndex": 0,
+            "Count": 8,
+            "Interval": 1.399999976158142,
+            "HealthMultiplier": 1.0,
+            "SpeedMultiplier": 1.0,
+            "RewardMoney": 60
+        },
+        {
+            "EnemyIndex": 2,
+            "RouteStartIndex": 0,
+            "Count": 4,
+            "Interval": 3.0,
+            "HealthMultiplier": 1.0,
+            "SpeedMultiplier": 1.0,
+            "RewardMoney": 60
+        },
+        {
+            "EnemyIndex": 0,
+            "RouteStartIndex": 0,
+            "Count": 14,
+            "Interval": 1.2000000476837159,
+            "HealthMultiplier": 1.2999999523162842,
+            "SpeedMultiplier": 1.0,
+            "RewardMoney": 60
+        },
+        {
+            "EnemyIndex": 2,
+            "RouteStartIndex": 0,
+            "Count": 7,
+            "Interval": 2.5,
+            "HealthMultiplier": 1.2999999523162842,
+            "SpeedMultiplier": 1.0,
+            "RewardMoney": 100
+        }
+    ]
+}
