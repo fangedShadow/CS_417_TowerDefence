@@ -10,6 +10,7 @@ namespace TowerDefence.Battlefield
         public GameObject Prefab;
         public Sprite Thumbnail;
         [Min(1)] public int RequiredRank = 1;
+        [Min(0)] public int RequiredExp;
         [Min(0)] public int GlobalMoneyCost;
         [Min(0)] public int GlobalPointCost;
         [Min(0)] public int IndividualMoneyCost;
@@ -25,6 +26,7 @@ namespace TowerDefence.Battlefield
         public Faction Faction = Faction.Navy;
         public TowerKind Kind;
         public bool RequiresFoundation = true;
+        public float PlacementHeight;
         public TowerKind[] SupportedTowerKinds;
         public ConstructionTier[] Tiers = Array.Empty<ConstructionTier>();
         public bool IsFoundation => Kind == TowerKind.Foundation;

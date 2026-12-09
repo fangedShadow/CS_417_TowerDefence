@@ -54,7 +54,7 @@ namespace TowerDefence.Navy
             audioLease=speaker!=null&&pool.StartAudio(this);
             if(audioLease)
             {
-                speaker.clip=Audio.Clip;speaker.volume=Audio.Volume;speaker.pitch=Random.Range(Audio.Pitch.x,Audio.Pitch.y);speaker.spatialBlend=Audio.SpatialBlend;
+                speaker.clip=Audio.Clip;TowerDefence.Shared.SharedAudioVolume.Apply(speaker,Audio.Group==NavyAudioGroup.Interaction||Audio.Group==NavyAudioGroup.Ambient,Audio.Volume);speaker.pitch=Random.Range(Audio.Pitch.x,Audio.Pitch.y);speaker.spatialBlend=Audio.SpatialBlend;
                 speaker.minDistance=Mathf.Max(.1f,Audio.MinDistance);speaker.maxDistance=Mathf.Max(speaker.minDistance,Audio.MaxDistance);speaker.rolloffMode=AudioRolloffMode.Logarithmic;
                 speaker.loop=Audio.Loop;speaker.dopplerLevel=0;speaker.Play();audioEnd=Time.unscaledTime+Audio.Clip.length/Mathf.Max(.1f,speaker.pitch);
             }

@@ -381,13 +381,13 @@ MonoBehaviour:
   - PopupId: BuyTower
     Title: Building panel
     Instructions: "\u2022 Y: open/close Buildings.\n\u2022 X in this panel: Buildings
-      / Achievements.\n\u2022 Choose a card; aim and press trigger.\n\u2022 Grip:
+      / Achievements / Settings.\n\u2022 Choose a card; aim and press trigger.\n\u2022 Grip:
       cancel placement."
     Task: 0
   - PopupId: InsufficientMoney
     Title: Money, EXP and Upgrade Points
     Instructions: "\u2022 Money: buy and repair; collect gold coins.\n\u2022 EXP:
-      raises Navy rank; collect blue tokens.\n\u2022 Upgrade Points: unlock tiers
+      raises faction rank; collect blue tokens.\n\u2022 Upgrade Points: unlock tiers
       and improve structures."
     Task: 0
   - PopupId: PlaceFoundation
@@ -407,8 +407,8 @@ MonoBehaviour:
       Money and Points."
     Task: 0
   - PopupId: RankExplanation
-    Title: Navy ranks
-    Instructions: "\u2022 EXP raises your Navy rank.\n\u2022 Higher ranks unlock
+    Title: Faction ranks
+    Instructions: "\u2022 EXP raises your faction rank.\n\u2022 Higher ranks unlock
       towers and upgrade tiers.\n\u2022 Rank-ups grant Upgrade Points."
     Task: 0
   - PopupId: SellTower
@@ -435,7 +435,7 @@ MonoBehaviour:
   - PopupId: Achievements
     Title: Fleet achievements
     Instructions: "\u2022 Overview: choose the Achievements button.\n\u2022 Y panel:
-      X switches Buildings / Achievements.\n\u2022 Complete fleet milestones for
+      X switches Buildings / Achievements / Settings.\n\u2022 Complete fleet milestones for
       EXP and Upgrade Points.\n\u2022 Each reward is granted once per run."
     Task: 0
   - PopupId: WaveExplanation

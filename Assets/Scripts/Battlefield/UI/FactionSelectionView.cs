@@ -25,8 +25,8 @@ namespace TowerDefence.Battlefield
             {
                 bool owned=game.Session.FactionActive(item.Item1);
                 bool enabled=unlock?!owned:game.CanStartFaction(item.Item1);
-                string state=unlock?owned?"ALREADY OWNED":"UNLOCK REGION":enabled?"PLAY "+item.Item3:"COMING SOON";
-                string information=unlock&&item.Item1!=Faction.Navy?item.Item4+"\nTowers coming soon":item.Item4+"\n"+item.Item5;
+                string state=unlock?owned?"ALREADY OWNED":"UNLOCK FACTION":enabled?"PLAY "+item.Item3:"COMING SOON";
+                string information=item.Item4+"\n"+item.Item5;
                 item.Item2.GetComponentInChildren<TMP_Text>().text=$"<size=30><b>{item.Item3}</b></size>\n\n{information}\n\n<b>{state}</b>";
                 item.Item2.onClick.RemoveAllListeners();item.Item2.interactable=enabled;
                 if(enabled)

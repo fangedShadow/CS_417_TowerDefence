@@ -16,6 +16,7 @@ namespace TowerDefence.AirForce
         private static readonly Color Bad = new Color(1f, .4f, .35f);
         private static readonly Color Info = new Color(.55f, .85f, 1f);
 
+        public System.Action<AirSound,Vector3> CampaignUiSound;
         private AirGame game;
         private Transform textRoot, effectRoot;
         private readonly List<AudioSource> voices = new List<AudioSource>();
@@ -47,6 +48,8 @@ namespace TowerDefence.AirForce
         // ---------- Building blocks ----------
         public void Sound(AirSound sound, Vector3 position, float volume = 1, bool spatial = true, float minInterval = .04f)
         {
+            if(game.SharedCampaign&&(sound==AirSound.Click||sound==AirSound.Error)){CampaignUiSound?.Invoke(sound,position);return;}
+            if(game.SharedCampaign&&(sound==AirSound.Build||sound==AirSound.Upgrade||sound==AirSound.Repair||sound==AirSound.Sell||sound==AirSound.Unlock||sound==AirSound.WaveClear))return;
             if (lastPlayed.TryGetValue(sound, out float last) && Time.unscaledTime - last < minInterval) return;
             lastPlayed[sound] = Time.unscaledTime;
             var source = voices[nextVoice];
@@ -55,7 +58,7 @@ namespace TowerDefence.AirForce
             source.spatialBlend = spatial ? 1 : 0;
             source.pitch = Random.Range(.94f, 1.06f);
             source.clip = AirSynth.Get(sound);
-            source.volume = Volume * volume;
+            TowerDefence.Shared.SharedAudioVolume.Apply(source,!spatial,Volume * volume);
             source.Play();
         }
 
@@ -211,7 +214,7 @@ namespace TowerDefence.AirForce
             Effect(big ? game.Config.BigExplosionEffect : game.Config.ExplosionEffect, p, big ? 1.6f : 1f);
             Effect(game.Config.CoinEffect, p, .7f);
             Sound(big ? AirSound.BigExplosion : AirSound.Explosion, p, 1, true, .05f);
-            Sound(AirSound.Coin, p, .5f, true, .08f);
+            if(!game.SharedCampaign)Sound(AirSound.Coin, p, .5f, true, .08f);
             Text("+$" + money + "  +" + exp + " EXP", p + Vector3.up * .8f, Gold, big ? 1.3f : .8f, 1.3f);
             if (big) AirHaptics.Both(.6f, .25f);
         }

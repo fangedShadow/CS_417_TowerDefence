@@ -10,11 +10,13 @@ namespace TowerDefence.Battlefield
         public Material ValidMaterial, InvalidMaterial, OccupiedMaterial;
         public ConstructionDefinition Entry { get; private set; }
         public GridCell HoveredCell { get; private set; }
-        public string Reason { get; private set; }
-        public bool Valid { get; private set; }
+        string reasonText;bool valid;
+        bool Native=>Entry!=null&&Construction.Native(Entry);
+        public string Reason=>Native?Construction.Session.NativeConstruction.Reason:reasonText;
+        public bool Valid=>Native?Construction.Session.NativeConstruction.Valid:valid;
         public float Rotation { get; private set; }
         private GameObject ghost;
-        public GameObject Ghost => ghost;
+        public GameObject Ghost => Native?Construction.Session.NativeConstruction.Ghost:ghost;
         public event System.Action<GameObject> Cancelled;
         private readonly Dictionary<GridCell, Renderer> markers = new Dictionary<GridCell, Renderer>();
         private Renderer[] ghostRenderers;
@@ -24,6 +26,7 @@ namespace TowerDefence.Battlefield
         public void Begin(ConstructionDefinition entry)
         {
             Clear(false); Entry = entry; Rotation = 0;
+            if(Native){if(!Construction.Session.NativeConstruction.Begin(entry))Entry=null;Changed?.Invoke();return;}
             int tier = Construction.Session.GlobalTier(entry);
             ghost = Instantiate(entry.Tiers[tier].Prefab);
             ghost.name = "PlacementPreview";
@@ -35,11 +38,11 @@ namespace TowerDefence.Battlefield
             ghost.SetActive(false);
             foreach (var cell in Construction.Grid.Cells)
             {
-                if (cell.Definition.Surface != BuildSurface.Water) continue;
+                if (!cell.Definition.Buildable || cell.Definition.Surface != (entry.Faction==Faction.Navy?BuildSurface.Water:BuildSurface.Land)) continue;
                 var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 marker.name = "BuildCell " + cell.Definition.Coordinates;
                 marker.transform.SetParent(transform, false);
-                marker.transform.position = Construction.Grid.World(cell) + Vector3.up * 0.64f;
+                marker.transform.position = Construction.Position(entry,cell) + Vector3.up * 0.64f;
                 marker.transform.localScale = new Vector3(Construction.Grid.CellSize * 0.88f, 0.025f, Construction.Grid.CellSize * 0.88f);
                 marker.layer = 2; Destroy(marker.GetComponent<Collider>());
                 markers[cell] = marker.GetComponent<Renderer>();
@@ -49,28 +52,29 @@ namespace TowerDefence.Battlefield
         public void Hover(Vector3 world)
         {
             if (Entry == null) return;
+            if(Native){Construction.Session.NativeConstruction.Hover(world);Changed?.Invoke();return;}
             var cell = Construction.Grid.At(world);
             if (HoveredCell == cell && ghost != null && ghost.activeSelf) return;
             HoveredCell = cell; Refresh();
         }
-        public void Rotate() { Rotation = (Rotation + 90) % 360; Refresh(); }
+        public void Rotate() { if(Native)return;Rotation = (Rotation + 90) % 360; Refresh(); }
         public void Refresh()
         {
             if (Entry == null) return;
+            if(Native){Changed?.Invoke();return;}
             foreach (var pair in markers)
             {
                 bool allowed = Construction.Validate(Entry, pair.Key, out _);
                 pair.Value.sharedMaterial = allowed ? ValidMaterial : pair.Key.Occupied ? OccupiedMaterial : InvalidMaterial;
             }
-            Valid = Construction.Validate(Entry, HoveredCell, out string reason);
-            Reason = Valid ? "Press right trigger to build" : reason;
+            valid = Construction.Validate(Entry, HoveredCell, out string reason);
+            reasonText = Valid ? "Press right trigger to build" : reason;
             if (ghost != null)
             {
                 ghost.SetActive(HoveredCell != null);
                 if (HoveredCell != null)
                 {
-                    ghost.transform.position = !Entry.IsFoundation && HoveredCell.Foundation != null ?
-                        HoveredCell.Foundation.Foundation.TowerMount.position : Construction.Grid.World(HoveredCell);
+                    ghost.transform.position = Construction.Position(Entry,HoveredCell);
                     ghost.transform.rotation = Quaternion.Euler(0, Rotation, 0);
                     foreach (var renderer in ghostRenderers)
                     {
@@ -85,17 +89,20 @@ namespace TowerDefence.Battlefield
         public bool Confirm()
         {
             if (Entry == null) return false;
+            if(Native)return Construction.Session.NativeConstruction.Confirm();
             if (!Construction.TryBuild(Entry, HoveredCell, Quaternion.Euler(0, Rotation, 0), out _)) return false;
             Clear(false); return true;
         }
         public void Cancel()
         { Clear(true); }
+        public void EndExternal(){Entry=null;HoveredCell=null;valid=false;reasonText=string.Empty;Changed?.Invoke();}
         private void Clear(bool cancelled)
         {
+            if(Native)Construction.Session.NativeConstruction.Cancel();
             if (cancelled && Entry != null) Cancelled?.Invoke(ghost);
             if (ghost != null) Destroy(ghost);
             foreach (var renderer in markers.Values) if (renderer != null) Destroy(renderer.gameObject);
-            markers.Clear(); ghost = null; Entry = null; HoveredCell = null; Valid = false; Reason = string.Empty;
+            markers.Clear(); ghost = null; Entry = null; HoveredCell = null; valid = false; reasonText = string.Empty;
             Changed?.Invoke();
         }
     }

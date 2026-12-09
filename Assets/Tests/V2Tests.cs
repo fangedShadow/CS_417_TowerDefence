@@ -12,6 +12,7 @@ using TowerDefence.Shared;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using Unity.XR.CoreUtils;
@@ -466,6 +467,27 @@ namespace TowerDefence.Tests
         public IEnumerator PanelControlsAndTutorials()
         {
             {
+                var viewer=panel.Interaction.PhysicalCamera.transform;var originalPose=(position:viewer.position,rotation:viewer.rotation);
+                var headset=UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.XR.XRHMD>();
+                var pose=viewer.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();bool wasTracking=pose.enabled;pose.enabled=false;
+                try
+                {
+                    panel.Tutorials.FaceInitialSelectionWhenTracked();var anchor=panel.Tutorials.PopupAnchor;var before=anchor.position;
+                    viewer.rotation=Quaternion.Euler(0,137,0);yield return null;yield return null;
+                    Assert.That(anchor.position,Is.EqualTo(before),"Wait for actual headset tracking before the one-time spawn alignment");
+                    using(var state=UnityEngine.InputSystem.LowLevel.StateEvent.From(headset,out var pointer))
+                    {
+                        headset.isTracked.WriteValueIntoEvent(1f,pointer);
+                        headset.trackingState.WriteValueIntoEvent((int)(UnityEngine.XR.InputTrackingState.Position|UnityEngine.XR.InputTrackingState.Rotation),pointer);
+                        UnityEngine.InputSystem.InputSystem.QueueEvent(pointer);
+                    }
+                    yield return null;yield return null;yield return null;yield return null;
+                    Assert.That(Vector3.Angle(viewer.forward,anchor.position-viewer.position),Is.LessThan(.5f),"The first valid headset pose must face the faction popup");
+                    Assert.That(Vector3.Distance(viewer.position,anchor.position),Is.EqualTo(panel.Tutorials.OpenDistance).Within(.02f));
+                    var placed=anchor.position;var facing=anchor.rotation;viewer.rotation=Quaternion.Euler(0,215,0);yield return null;yield return null;
+                    Assert.That(anchor.position,Is.EqualTo(placed));Assert.That(anchor.rotation,Is.EqualTo(facing),"The popup stays in the world after spawn alignment");
+                }
+                finally {UnityEngine.InputSystem.InputSystem.RemoveDevice(headset);viewer.SetPositionAndRotation(originalPose.position,originalPose.rotation);pose.enabled=wasTracking;}
                 var popup=panel.Tutorials.Current;var cards=popup.GetComponent<FactionSelectionView>();
                 Assert.That(cards,Is.Not.Null);Assert.That(cards.Cards.activeSelf,Is.True);Assert.That(popup.Body.gameObject.activeSelf,Is.False);
                 Assert.That(cards.Navy.interactable,Is.True);Assert.That(cards.Army.interactable,Is.EqualTo(game.ArmyStartAvailable));Assert.That(cards.AirForce.interactable,Is.EqualTo(game.AirForceStartAvailable));
@@ -482,7 +504,7 @@ namespace TowerDefence.Tests
                 var controls=copy.Tutorial.Single(t=>t.PopupId=="CommanderMode");var management=copy.Tutorial.Single(t=>t.PopupId=="BuyTower");
                 Assert.That(controls.Instructions.Split('\n').Length,Is.LessThanOrEqualTo(3));Assert.That(management.Instructions.Split('\n').Length,Is.LessThanOrEqualTo(4));
                 var resources=copy.Tutorial.Single(t=>t.Title.Contains("Money, EXP"));
-                Assert.That(resources.Instructions,Does.Contain("raises Navy rank"));Assert.That(resources.Instructions,Does.Contain("gold coins"));
+                Assert.That(resources.Instructions,Does.Contain("raises faction rank"));Assert.That(resources.Instructions,Does.Contain("gold coins"));
                 foreach(var lesson in panel.Tutorials.PopupPrefabs)foreach(var page in lesson.Definition.Pages)Assert.That(page,Does.StartWith("•"),lesson.Definition.Id);
                 game.Tutorial.Next();yield return new WaitForSecondsRealtime(.2f);
                 Assert.That(((RectTransform)panel.Tutorials.Current.transform).rect.height,Is.EqualTo(460));
@@ -539,7 +561,8 @@ namespace TowerDefence.Tests
                 bool map=panel.Hud.CompactVisible;panel.ToggleMinimap();Assert.That(panel.Hud.CompactVisible,Is.EqualTo(!map));Assert.That(panel.CommanderOpen,Is.True);
                 panel.HandleOverviewButton();yield return new WaitForSecondsRealtime(.17f);Assert.That(panel.ManagementVisible||panel.CommanderOpen||panel.AchievementsOpen,Is.False,"X closes overview");
                 panel.ToggleVisible();Assert.That(panel.ManagementVisible&&!panel.AchievementsOpen&&!panel.CommanderOpen,Is.True);
-                panel.HandleOverviewButton();Assert.That(panel.AchievementsOpen,Is.True);panel.HandleOverviewButton();Assert.That(panel.AchievementsOpen,Is.False);
+                panel.HandleOverviewButton();Assert.That(panel.AchievementsOpen,Is.True);panel.HandleOverviewButton();Assert.That(panel.AchievementsOpen,Is.False);Assert.That(panel.SettingsOpen,Is.True);
+                panel.HandleOverviewButton();Assert.That(panel.SettingsOpen||panel.AchievementsOpen,Is.False);
                 Assert.That(panel.Tutorials.PopupPrefabs.Any(p=>p.Definition.Id=="Achievements"),Is.True);Assert.That(panel.Tutorials.PopupPrefabs.Any(p=>p.Definition.Id=="ResourcePickups"),Is.True);
                 Assert.That(copy.Tutorial.Single(t=>t.PopupId=="Achievements").Instructions,Does.Contain("Upgrade Points"));
                 SimpleWaves(4);Assert.That(game.StartNextWave(),Is.True);
@@ -636,28 +659,48 @@ namespace TowerDefence.Tests
                 var head=comfort.Viewer.transform;var headPosition=head.localPosition;var headRotation=head.localRotation;
                 var navigation=comfort.GetComponent<DesktopNavigation>();bool desktopEnabled=navigation.enabled;navigation.enabled=false;
                 var pose=head.GetComponent<UnityEngine.InputSystem.XR.TrackedPoseDriver>();bool tracked=pose.enabled;pose.enabled=false;
+                var providers=comfort.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.LocomotionProvider>();
+                var providerStates=providers.Select(p=>p.enabled).ToArray();foreach(var provider in providers)provider.enabled=false;
+                var body=comfort.Body;bool bodyEnabled=body.enabled;body.enabled=false;
+                try
+                {
                 comfort.enabled=false;overlay.SetCues(true);yield return null;yield return null;
-                Assert.That(overlay.transform.parent,Is.EqualTo(head.parent),"Dots belong to the real tracking frame, not the tracked camera");
+                Assert.That(overlay.transform.parent,Is.EqualTo(head.parent),"Dots belong to the physical tracking frame");
+                Assert.That(overlay.CuesVisible,Is.False,"Rest frames fade out while stationary");
                 var anchors=Enumerable.Range(0,overlay.DotCount).Select(overlay.AnchorInTrackingSpace).ToArray();
                 Vector3 WorldAnchor()=>overlay.transform.TransformPoint(anchors[0]);
                 var initial=comfort.Viewer.WorldToViewportPoint(WorldAnchor());
-                head.localRotation=headRotation*Quaternion.Euler(0,25,0);yield return null;
-                Assert.That(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).x,Is.LessThan(initial.x-.1f),"A real head turn changes the view of a fixed dot");
-                head.localRotation=headRotation*Quaternion.Euler(-20,0,0);yield return null;
-                Assert.That(Mathf.Abs(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).y-initial.y),Is.GreaterThan(.1f),"Physical pitch changes the viewing angle");
-                head.localRotation=headRotation;head.localPosition=headPosition+Vector3.right*.2f;yield return null;
+                head.localRotation=headRotation*Quaternion.Euler(0,25,0);overlay.AdvanceMotion(.02f);yield return null;
+                Assert.That(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).x,Is.LessThan(initial.x-.1f),"Real head turns change the view of a fixed dot");
+                Assert.That(overlay.TargetVisibility,Is.Zero,"Physical head turning alone adds no artificial motion");
+                head.localRotation=headRotation*Quaternion.Euler(-20,0,0);overlay.AdvanceMotion(.02f);yield return null;
+                Assert.That(Mathf.Abs(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).y-initial.y),Is.GreaterThan(.1f));
+                head.localRotation=headRotation;head.localPosition=headPosition+Vector3.right*.2f;overlay.AdvanceMotion(.02f);yield return null;
                 Assert.That(comfort.Viewer.WorldToViewportPoint(WorldAnchor()).x,Is.LessThan(initial.x-.01f),"Physical translation produces parallax");
-                yield return new WaitForSecondsRealtime(.3f);
-                for(int i=0;i<anchors.Length;i++)Assert.That(overlay.AnchorInTrackingSpace(i),Is.EqualTo(anchors[i]),"Dots never chase the headset or ease back to its view");
-                head.SetLocalPositionAndRotation(headPosition,headRotation);
+                Assert.That(overlay.Visibility,Is.EqualTo(0).Within(.001f),"Room-scale movement alone leaves the cues hidden");
+                head.SetLocalPositionAndRotation(headPosition,headRotation);overlay.AdvanceMotion(.02f);
                 var beforeTravel=comfort.Viewer.WorldToViewportPoint(WorldAnchor());
-                var body=comfort.Body;body.enabled=false;
-                comfort.transform.position+=new Vector3(4,0,-3);comfort.transform.rotation*=Quaternion.Euler(0,45,0);
-                yield return null;
-                Assert.That(Vector3.Distance(comfort.Viewer.WorldToViewportPoint(WorldAnchor()),beforeTravel),Is.LessThan(.0001f),"Virtual rig travel and turning leave the real-world rest frame unchanged");
-                body.enabled=true;
-                overlay.SetCues(false);overlay.SetCues(true);yield return null;
-                for(int i=0;i<anchors.Length;i++)Assert.That(overlay.AnchorInTrackingSpace(i),Is.EqualTo(anchors[i]),"Toggling dots preserves their tracking anchors");
+                void Travel(Vector3 velocity,int steps=30)
+                {for(int i=0;i<steps;i++){comfort.transform.position+=velocity*.02f;overlay.AdvanceMotion(.02f);}}
+                Travel(Vector3.forward*3);float walking=overlay.Visibility;
+                Assert.That(walking,Is.InRange(.25f,.5f));Assert.That(overlay.CuesVisible,Is.True);
+                Assert.That(Vector3.Distance(comfort.Viewer.WorldToViewportPoint(WorldAnchor()),beforeTravel),Is.LessThan(.0001f),"Stick travel leaves the physical rest frame stationary in view");
+                Travel(Vector3.forward*7);Assert.That(overlay.Visibility,Is.GreaterThan(walking+.25f),"Faster virtual travel makes cues clearer");
+                for(int i=0;i<30;i++){comfort.transform.Rotate(0,1.8f,0);overlay.AdvanceMotion(.02f);}
+                Assert.That(overlay.TargetVisibility,Is.EqualTo(.8f).Within(.01f));
+                Assert.That(Vector3.Distance(comfort.Viewer.WorldToViewportPoint(WorldAnchor()),beforeTravel),Is.LessThan(.0001f),"Artificial turning does not move the rest frame");
+                Travel(Vector3.up*4);Assert.That(overlay.Visibility,Is.GreaterThan(walking+.3f),"Virtual jumping/falling strengthens visibility");
+                float moving=overlay.Visibility;overlay.AdvanceMotion(.02f);
+                Assert.That(overlay.TargetVisibility,Is.Zero);Assert.That(overlay.Visibility,Is.GreaterThan(0).And.LessThan(moving),"Stopping fades the dots gradually");
+                for(int i=0;i<120;i++)overlay.AdvanceMotion(.02f);
+                Assert.That(overlay.Visibility,Is.LessThan(.005f));Assert.That(overlay.CuesVisible,Is.False);
+                overlay.SetCues(false);overlay.SetCues(true);overlay.AdvanceMotion(.02f);
+                for(int i=0;i<anchors.Length;i++)Assert.That(overlay.AnchorInTrackingSpace(i),Is.EqualTo(anchors[i]),"Visibility never recenters physical anchors");
+                Travel(Vector3.forward*8);
+                overlay.SetFade(1);comfort.transform.position+=Vector3.forward*1.1f;overlay.AdvanceMotion(.02f);
+                Assert.That(overlay.Visibility,Is.Zero,"Blink displacement is covered by the fade, without a motion pulse");
+                overlay.SetFade(0);overlay.AdvanceMotion(.02f);Assert.That(overlay.TargetVisibility,Is.Zero);
+                Travel(Vector3.forward*8);yield return null;
                 Assert.That(overlay.CuesVisible,Is.True);Assert.That(overlay.DotCount,Is.EqualTo(12));
                 var mesh=overlay.GetComponent<MeshFilter>().sharedMesh;
                 Assert.That(mesh.vertexCount,Is.GreaterThan(0));
@@ -672,18 +715,31 @@ namespace TowerDefence.Tests
                 var previous=RenderTexture.active;int mask=view.cullingMask,layer=overlay.gameObject.layer;var clear=view.clearFlags;var background=view.backgroundColor;
                 try
                 {
-                    overlay.gameObject.layer=31;view.cullingMask=1<<31;view.clearFlags=CameraClearFlags.SolidColor;view.backgroundColor=new Color(.04f,.04f,.04f);
-                    UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(view,new UnityEngine.Rendering.RenderPipeline.StandardRequest{destination=target});
-                    RenderTexture.active=target;pixels.ReadPixels(new Rect(0,0,width,800),0,0);pixels.Apply();
-                    Assert.That(pixels.GetPixels().Count(c=>c.b>c.r+.15f&&c.g>c.r+.08f),Is.GreaterThan(100),"Actual shader must draw blue dots");
-                    Assert.That(pixels.GetPixel(width/2,400).b,Is.LessThan(.15f),"The centre stays transparent");
+                    overlay.gameObject.layer=31;view.cullingMask=1<<31;view.clearFlags=CameraClearFlags.SolidColor;
+                    foreach(var backdrop in new[]{new Color(.04f,.04f,.04f),new Color(.93f,.93f,.93f)})
+                    {
+                        view.backgroundColor=backdrop;
+                        UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(view,new UnityEngine.Rendering.RenderPipeline.StandardRequest{destination=target});
+                        RenderTexture.active=target;pixels.ReadPixels(new Rect(0,0,width,800),0,0);pixels.Apply();var rendered=pixels.GetPixels();
+                        Assert.That(rendered.Count(c=>c.b>c.r+.15f&&c.g>c.r+.08f),Is.GreaterThan(100),"Blue dots remain distinct against dark and bright scenery");
+                        if(backdrop.r>.5f)
+                        {
+                            Assert.That(rendered.Count(c=>Mathf.Max(c.r,Mathf.Max(c.g,c.b))<.75f),Is.GreaterThan(30),"Dark outlines contrast with the bright background");
+                        }
+                        Assert.That(Vector4.Distance(pixels.GetPixel(width/2,400),pixels.GetPixel(0,0)),Is.LessThan(.01f),"The centre stays clear");
+                    }
                 }
                 finally
                 {overlay.gameObject.layer=layer;view.cullingMask=mask;view.clearFlags=clear;view.backgroundColor=background;RenderTexture.active=previous;Object.Destroy(target);Object.Destroy(pixels);}
                 overlay.SetCues(false);overlay.SetFade(1);yield return null;yield return null;
                 Assert.That(overlay.CuesVisible,Is.False);Assert.That(mesh.colors32.All(c=>c.a==255&&c.r==0&&c.g==0&&c.b==0),Is.True,"Fade still covers the view with dots off");
                 overlay.SetFade(0);yield return null;Assert.That(mesh.vertexCount,Is.Zero);
-                pose.enabled=tracked;navigation.enabled=desktopEnabled;
+                }
+                finally
+                {
+                    for(int i=0;i<providers.Length;i++)providers[i].enabled=providerStates[i];
+                    body.enabled=bodyEnabled;pose.enabled=tracked;navigation.enabled=desktopEnabled;
+                }
             }
         }
 
@@ -701,6 +757,17 @@ namespace TowerDefence.Tests
                 }
                 var turret=Onboard();Assert.That(game.Waves.Routes.Select(r=>r.Id),Is.EquivalentTo(new[]{"South","West","East","WestCurve","EastCurve"}));
                 foreach(var enemy in copy.Enemies)for(int route=0;route<game.Waves.Routes.Length;route++)Assert.That(game.Waves.SafeRoute(route,enemy.Prefab),Is.Not.Null);
+                var prefab=copy.Enemies[0].Prefab;var raw=game.Waves.SafeRoute(3,prefab);var smooth=game.Waves.SmoothRoute(raw,prefab);
+                Assert.That(smooth.Length,Is.GreaterThan(raw.Length));
+                float DistanceToSegment(Vector3 p,Vector3 a,Vector3 b){var delta=b-a;return Vector3.Distance(p,a+delta*Mathf.Clamp01(Vector3.Dot(p-a,delta)/delta.sqrMagnitude));}
+                Assert.That(smooth.Any(p=>Enumerable.Range(1,raw.Length-1).Min(i=>DistanceToSegment(p,raw[i-1],raw[i]))>.1f),Is.True,"Water routes are curved, rather than just subdivided straight lines");
+                foreach(var point in smooth.Where(p=>Vector3.Distance(p,game.Base.NavalEntry.position)>12))Assert.That(game.Regions.At(point),Is.EqualTo(BattlefieldRegion.Ocean));
+                var mover=Object.Instantiate(prefab,new Vector3(0,0,-48),Quaternion.identity);spawned.Add(mover.gameObject);
+                var path=new[]{new Vector3(0,0,-48),new Vector3(0,0,-47.9f),new Vector3(0,0,-47.8f),new Vector3(0,0,-20)};
+                mover.BindAssault(path,game.Base.SharedBase,game.Base.NavalEntry.position+Vector3.up*.9f,copy.Enemies[0].AttackProjectile,copy.Enemies[0].MuzzleLocal);
+                float speed=mover.Runtime.MovementSpeed;mover.AdvanceAssault(.5f);Assert.That(mover.transform.position.z,Is.EqualTo(-48+speed*.5f).Within(.01f),"Dense route samples must not slow ships");
+                mover.transform.rotation=Quaternion.LookRotation(Vector3.right);var rotation=mover.transform.rotation;mover.MoveTowards(mover.transform.position+Vector3.forward*10,.02f);
+                Assert.That(Quaternion.Angle(rotation,mover.transform.rotation),Is.GreaterThan(0).And.LessThan(3),"Ships turn progressively, like the aircraft");Object.DestroyImmediate(mover.gameObject);
                 int money=game.Session.Resources.Money;
                 Assert.That(construction.TryBuild(Entry(TowerKind.Foundation),Cell(-24,-44),Quaternion.identity,out var why),Is.False);
                 Assert.That(why,Does.Contain("lanes"));Assert.That(game.Session.Resources.Money,Is.EqualTo(money));
@@ -713,7 +780,7 @@ namespace TowerDefence.Tests
                     while((game.State==NavyGameState.WaveActive||game.State==NavyGameState.WaveCompleted)&&Time.realtimeSinceStartup<until)
                     {
                         foreach(var ship in game.Waves.ActiveEnemies.ToArray())
-                        {directions.Add(ship.transform.position.x< -10?-1:ship.transform.position.x>10?1:0);ship.Runtime.TakeDamage(new DamageInfo(10000,DamageKind.Energy,turret.Runtime));}
+                        {var bar=ship.GetComponentInChildren<HealthBarView>();Assert.That(bar,Is.Not.Null);Assert.That(bar.Health,Is.SameAs(ship.Runtime.Health));Assert.That(bar.Label,Is.Not.Empty);directions.Add(ship.transform.position.x< -10?-1:ship.transform.position.x>10?1:0);ship.Runtime.TakeDamage(new DamageInfo(10000,DamageKind.Energy,turret.Runtime));}
                         yield return null;
                     }
                     Assert.That(directions,Is.EquivalentTo(new[]{-1,0,1}));Assert.That(game.State,Is.EqualTo(NavyGameState.Preparation));
@@ -759,10 +826,10 @@ namespace TowerDefence.Tests
                         if(wave==20)
                         {
                             Assert.That(game.Session.FactionActive(Faction.Sky),Is.True);Assert.That(game.Regions.IsUnlocked(BattlefieldRegion.RightLand),Is.True);
-                            Assert.That(game.Panel.Tutorials.Current.Body.text,Does.Contain("coming soon"));game.Panel.Tutorials.Current.Next.onClick.Invoke();
+                            Assert.That(game.Panel.Tutorials.Current.Body.text,Does.Contain("towers are available"));game.Panel.Tutorials.Current.Next.onClick.Invoke();
                         }
                     }
-                    Assert.That(game.Waves.CurrentWave,Is.EqualTo(20));Assert.That(game.State,Is.EqualTo(NavyGameState.Preparation));Assert.That(game.Session.Catalog.All(x=>x.Faction==Faction.Navy),Is.True);
+                    Assert.That(game.Waves.CurrentWave,Is.EqualTo(20));Assert.That(game.State,Is.EqualTo(NavyGameState.Preparation));Assert.That(game.Session.Catalog.Select(x=>x.Faction).Distinct().Count(),Is.EqualTo(3));
                     int points=game.Session.Resources.UpgradePoints;game.Session.Resources.AddExp(0);Assert.That(game.Session.Resources.UpgradePoints,Is.EqualTo(points));
                 }
             }
@@ -840,7 +907,8 @@ namespace TowerDefence.Tests
                 int money=manager.Active.Where(p=>p.Resource==PickupResource.Money).Sum(p=>p.Amount),exp=manager.Active.Where(p=>p.Resource==PickupResource.Exp).Sum(p=>p.Amount);
                 var rig=manager.Viewer.GetComponentInParent<XROrigin>();var body=rig.GetComponent<CharacterController>();var previousPosition=rig.transform.position;
                 var coin=manager.Active.First(p=>p.Resource==PickupResource.Money);
-                body.enabled=false;rig.transform.position+=coin.transform.position+new Vector3(1.2f,.5f,0)-manager.Viewer.transform.position;body.enabled=true;Physics.SyncTransforms();
+                var outward=Vector3.ProjectOnPlane(coin.transform.position-oil.transform.position,Vector3.up).normalized;
+                body.enabled=false;rig.transform.position+=coin.transform.position+outward*1.2f+Vector3.up*.5f-manager.Viewer.transform.position;body.enabled=true;Physics.SyncTransforms();
                 panel.Interaction.HandleRay(new Ray(manager.Viewer.transform.position,(coin.transform.position-manager.Viewer.transform.position).normalized),true);
                 Assert.That(wallet.Money,Is.EqualTo(coin.Amount),"Right-trigger collection credits the producer's recipient");
                 var orb=manager.Active.First(p=>p.Resource==PickupResource.Exp);
@@ -875,38 +943,56 @@ namespace TowerDefence.Tests
                 game.Session.Resources.AddExp(1000);game.Session.Resources.AddMoney(100000);game.Session.Resources.AddUpgradePoints(100);
                 Assert.That(construction.TryIndividualUpgrade(tower,out var why),Is.True,why);tower=tower.Cell.Structure;
                 Assert.That(construction.TryIndividualUpgrade(tower,out why),Is.True,why);tower=tower.Cell.Structure;
-                int Index(NavyAchievementTask task)=>Array.FindIndex(achievements.Catalog.Entries,e=>e.Task==task);
-                Assert.That(achievements.Progress(Index(NavyAchievementTask.Upgrade)),Is.Zero,"Individual improvements do not unlock global tiers");
+                int Index(NavyAchievementTask task)=>Enumerable.Range(0,8).First(i=>achievements.Entries[i].Assigned&&achievements.Entries[i].UnlockSlot==0&&achievements.Entries[i].Task==task);
+                Assert.That(achievements.Entries.Count(e=>e.Assigned),Is.EqualTo(5));
+                Assert.That(achievements.Entries.Take(5).All(e=>e.Faction==Faction.Navy),Is.True);
                 foreach(var entry in game.Session.Catalog.Where(e=>e.Faction==Faction.Navy))
                     while(game.Session.GlobalTier(entry)<entry.Tiers.Length-1)Assert.That(construction.TryGlobalUpgrade(entry,out why),Is.True,why);
                 Assert.That(achievements.Completed(Index(NavyAchievementTask.Arsenal)),Is.True);
-                Assert.That(achievements.Completed(Index(NavyAchievementTask.Upgrade)),Is.True);
                 GridCell FreeCell()=>construction.Grid.Cells.First(c=>construction.Validate(Entry(TowerKind.Foundation),c,out _));
                 PlacedStructure Fleet(TowerKind kind){var cell=FreeCell();Build(TowerKind.Foundation,cell);return Build(kind,cell);}
                 PlacedStructure last=null;for(int i=0;i<4;i++)last=Fleet(TowerKind.Turret);
                 int elite=Index(NavyAchievementTask.EliteBattery);Assert.That(achievements.Progress(elite),Is.EqualTo(5));Assert.That(achievements.Completed(elite),Is.False);
                 Assert.That(construction.TrySell(last,out why),Is.True,why);Assert.That(achievements.Progress(elite),Is.EqualTo(4),"Fleet goals count live occupants, not purchases");
                 Fleet(TowerKind.Turret);Fleet(TowerKind.Turret);Assert.That(achievements.Completed(elite),Is.True);
-                var oil=Fleet(TowerKind.Resource);Fleet(TowerKind.Resource);Assert.That(achievements.Completed(Index(NavyAchievementTask.Industry)),Is.False);
-                Fleet(TowerKind.Resource);Assert.That(achievements.Completed(Index(NavyAchievementTask.Industry)),Is.True);
+                var oil=Fleet(TowerKind.Resource);
                 for(int i=0;i<10;i++){oil.Runtime.Health.TakeDamage(new DamageInfo(20));Assert.That(construction.TryRepair(oil,out why),Is.True,why);}
-                Assert.That(achievements.CompletedCount,Is.EqualTo(5));SimpleWaves(0,4);
+                Assert.That(achievements.CompletedCount,Is.EqualTo(3));SimpleWaves(0,6);
                 for(int i=1;i<=25;i++)
                 {
                     yield return FinishWave(tower.Runtime);
                     if(i==10)
                     {
-                        var selection=panel.Tutorials.Current.GetComponent<FactionSelectionView>();Assert.That(selection.Cards.activeSelf,Is.True);
-                        Assert.That(selection.Navy.interactable,Is.False);Assert.That(selection.Army.interactable&&selection.AirForce.interactable,Is.True);
-                        selection.Army.onClick.Invoke();yield return null;
-                        Assert.That(achievements.Progress(Index(NavyAchievementTask.Unlock)),Is.EqualTo(1));Assert.That(achievements.Completed(Index(NavyAchievementTask.Unlock)),Is.False);
+                        var selection=panel.Tutorials.Current.GetComponent<FactionSelectionView>();selection.Army.onClick.Invoke();yield return null;
+                        Assert.That(achievements.Entries[5].Faction,Is.EqualTo(Faction.Army));Assert.That(achievements.Entries[7].Assigned,Is.False);
+                        var army=game.Session.Catalog.First(e=>e.Faction==Faction.Army&&e.Kind==TowerKind.Turret);
+                        while(game.Session.GlobalTier(army)<army.Tiers.Length-1)Assert.That(construction.TryGlobalUpgrade(army,out why),Is.True,why);
+                        for(int n=0;n<achievements.Entries[5].Target;n++)
+                        {var cell=construction.Grid.Cells.First(c=>construction.Validate(army,c,out _));Assert.That(construction.TryBuild(army,cell,Quaternion.identity,out why),Is.True,why);}
+                        Assert.That(achievements.Completed(5),Is.True,"Army max level is its native second tier");
+                        int before=achievements.Progress(6);game.Waves.ReportEnemyDefeated(Faction.Sky);Assert.That(achievements.Progress(6),Is.EqualTo(before));
+                        for(int n=0;n<achievements.Entries[6].Target;n++)game.Waves.ReportEnemyDefeated(Faction.Army);
+                        Assert.That(achievements.Completed(6),Is.True);
                     }
-                    if(i==20){Assert.That(panel.Tutorials.Current.GetComponent<FactionSelectionView>().Cards.activeSelf,Is.False);panel.Tutorials.Current.Next.onClick.Invoke();}
+                    if(i==20)
+                    {
+                        panel.Tutorials.Current.Next.onClick.Invoke();yield return null;
+                        Assert.That(achievements.Entries[7].Faction,Is.EqualTo(Faction.Sky));
+                        var air=game.Session.Catalog.First(e=>e.Id=="Sky_gunship");
+                        for(int n=0;n<achievements.Entries[7].Target;n++)
+                        {
+                            panel.BeginConstruction(air);var native=game.Session.NativeConstruction;native.Hover(native.Sites.First(native.ValidSite));Assert.That(panel.Preview.Confirm(),Is.True);
+                            var placed=construction.Selected;
+                            while(placed.TierIndex<air.Tiers.Length-1){Assert.That(construction.TryIndividualUpgrade(placed,out why),Is.True,why);placed=construction.Selected;}
+                        }
+                        Assert.That(achievements.Completed(7),Is.True,"Original Air towers need all four native levels");
+                    }
                 }
                 yield return null;Assert.That(achievements.CompletedCount,Is.EqualTo(8));
-                foreach(int i in Enumerable.Range(0,8)){Assert.That(achievements.Completed(i),Is.True);Assert.That(achievements.Progress(i),Is.EqualTo(achievements.Catalog.Entries[i].Target));}
+                foreach(int i in Enumerable.Range(0,8)){Assert.That(achievements.Completed(i),Is.True);Assert.That(achievements.Progress(i),Is.EqualTo(achievements.Entries[i].Target));}
                 int exp=game.Session.Resources.Exp,points=game.Session.Resources.UpgradePoints;
                 oil.Runtime.Health.TakeDamage(new DamageInfo(5));Assert.That(construction.TryRepair(oil,out why),Is.True,why);
+                game.Waves.ReportEnemyDefeated(Faction.Army);game.Session.NotifyChanged();yield return null;
                 Assert.That(game.Session.Resources.Exp,Is.EqualTo(exp));Assert.That(game.Session.Resources.UpgradePoints,Is.EqualTo(points));
                 panel.SetCommander(true);panel.SetAchievements(true);panel.Tutorials.Close();yield return new WaitForSecondsRealtime(.2f);
                 Assert.That(panel.AchievementBoard.Heading.text,Does.Contain("8 / 8"));
@@ -926,7 +1012,7 @@ namespace TowerDefence.Tests
         TowerRuntime Tower(string path,Vector3 offset=default)=>Actor("Towers/"+path,Origin+offset).GetComponent<TowerRuntime>();
         EnemyRuntime Enemy()=>Actor("Enemies/Battleship",Origin+Vector3.forward*5).GetComponent<EnemyRuntime>();
         NavyFoundation Foundation(string name)=>Actor("Foundations/Foundation_"+name).GetComponent<NavyFoundation>();
-        ConstructionDefinition Entry(TowerKind kind)=>game.Session.Catalog.Single(x=>x.Kind==kind);
+        ConstructionDefinition Entry(TowerKind kind)=>game.Session.Catalog.Single(x=>x.Kind==kind&&x.Faction==Faction.Navy);
         GridCell Cell(float x=-4,float z=-32)=>construction.Grid.At(new Vector3(x,0,z));
         PlacedStructure Build(TowerKind kind,GridCell cell)
         {
@@ -952,13 +1038,14 @@ namespace TowerDefence.Tests
         }
         IEnumerator FinishWave(TowerRuntime source)
         {
-            Assert.That(game.StartNextWave(),Is.True);float deadline=Time.realtimeSinceStartup+8;
+            float timeScale=Time.timeScale;Time.timeScale=20;
+            Assert.That(game.StartNextWave(),Is.True);float deadline=Time.realtimeSinceStartup+12;
             while((game.State==NavyGameState.WaveActive||game.State==NavyGameState.WaveCompleted)&&Time.realtimeSinceStartup<deadline)
             {
-                foreach(var enemy in game.Waves.ActiveEnemies.ToArray())if(enemy!=null)enemy.Runtime.TakeDamage(new DamageInfo(100000,DamageKind.Energy,source));
+                foreach(var enemy in game.Waves.AllEnemies.ToArray())if(enemy!=null)enemy.TakeDamage(new DamageInfo(100000,DamageKind.Energy,source));
                 yield return null;
             }
-            Assert.That(game.State,Is.Not.EqualTo(NavyGameState.WaveActive));
+            Time.timeScale=timeScale;Assert.That(game.State,Is.Not.EqualTo(NavyGameState.WaveActive));
         }
 
         void CollectProducedDrops(TowerRuntime source)

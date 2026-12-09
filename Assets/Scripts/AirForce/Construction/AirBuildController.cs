@@ -83,7 +83,7 @@ namespace TowerDefence.AirForce
             if (!tower.Type.HasLevel(tower.Level + 1)) { reason = tower.DisplayName + " is already at maximum level."; return false; }
             cost = tower.Stats.UpgradeCost;
             int exp = tower.Type.Level(tower.Level + 1).RequiredExp;
-            if (game.TotalExpEarned < exp) { reason = "Level " + (tower.Level + 1) + " unlocks at " + exp + " EXP (you have " + game.TotalExpEarned + ")."; return false; }
+            if ((game.SharedCampaign?game.Resources.Exp:game.TotalExpEarned) < exp) { reason = "Level " + (tower.Level + 1) + " unlocks at " + exp + " EXP (you have " + game.TotalExpEarned + ")."; return false; }
             if (!game.Resources.CanAfford(cost)) { reason = "Not enough money: the upgrade costs $" + cost + "."; return false; }
             return true;
         }

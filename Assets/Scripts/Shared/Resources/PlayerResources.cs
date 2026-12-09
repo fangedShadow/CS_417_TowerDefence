@@ -21,6 +21,9 @@ namespace TowerDefence.Shared
             this.upgradePoints = Mathf.Max(0, upgradePoints);
         }
 
+        // Called once by faction selection; all systems keep the same wallet instance.
+        public void BeginSession(int startingMoney,int startingExp,int startingPoints)
+        {Validate(startingMoney);Validate(startingExp);Validate(startingPoints);money=startingMoney;exp=startingExp;upgradePoints=startingPoints;Changed?.Invoke();}
         private static void Validate(int amount)
         {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));

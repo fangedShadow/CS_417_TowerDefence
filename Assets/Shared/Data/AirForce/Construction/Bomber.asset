@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f151df1d07cec7dc8891eca4ffecab3, type: 3}
+  m_Name: Bomber
+  m_EditorClassIdentifier: TowerDefence.Battlefield::TowerDefence.Battlefield.ConstructionDefinition
+  Id: Sky_bomber
+  DisplayName: Bomber
+  Faction: 2
+  Kind: 1
+  RequiresFoundation: 0
+  PlacementHeight: 11
+  SupportedTowerKinds: 
+  Tiers:
+  - Prefab: {fileID: 4764448751744276086, guid: f5178854e3c200c47ab797b8249d842b, type: 3}
+    Thumbnail: {fileID: 21300000, guid: 33c903f636006e686b078b9b0ec13636, type: 3}
+    RequiredRank: 1
+    RequiredExp: 30
+    GlobalMoneyCost: 0
+    GlobalPointCost: 0
+    IndividualMoneyCost: 0
+    IndividualPointCost: 0
+  - Prefab: {fileID: 304389844960069372, guid: 04cd745d9012706488e0f1990cec3bb5, type: 3}
+    Thumbnail: {fileID: 21300000, guid: 6a6be7eb52a1663cc93c700031e8d0df, type: 3}
+    RequiredRank: 1
+    RequiredExp: 90
+    GlobalMoneyCost: 0
+    GlobalPointCost: 2
+    IndividualMoneyCost: 140
+    IndividualPointCost: 1
+  - Prefab: {fileID: 466829316728098896, guid: 7e2d34ab7f93395459095a17f92db3d5, type: 3}
+    Thumbnail: {fileID: 21300000, guid: d2d96ef28977ee353b4c8746a3a1fea9, type: 3}
+    RequiredRank: 1
+    RequiredExp: 220
+    GlobalMoneyCost: 0
+    GlobalPointCost: 3
+    IndividualMoneyCost: 230
+    IndividualPointCost: 1
+  - Prefab: {fileID: 5811413487931109071, guid: da06b56e0862c7f468cc153ce143c349, type: 3}
+    Thumbnail: {fileID: 21300000, guid: bf99fe0ec90800ac08059f2ee83b395f, type: 3}
+    RequiredRank: 1
+    RequiredExp: 480
+    GlobalMoneyCost: 0
+    GlobalPointCost: 4
+    IndividualMoneyCost: 340
+    IndividualPointCost: 1

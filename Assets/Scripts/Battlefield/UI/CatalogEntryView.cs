@@ -31,7 +31,7 @@ namespace TowerDefence.Battlefield
             Title.text = definition.DisplayName + "  •  L" + (current + 1);
             var stats = now.Stats;
             if (!global)
-                Details.text = stats.PurchaseCost + " Money  |  Catalog tier " + (current+1);
+                Details.text = stats.PurchaseCost + " Money  |  "+(panel.Construction.Native(definition)?"Starts at L1":"Catalog tier " + (current+1))+(now.RequiredExp>0?"  |  "+now.RequiredExp+" EXP":"");
             else
             {
                 int next = current + 1;
@@ -42,17 +42,17 @@ namespace TowerDefence.Battlefield
                 {
                     var to = definition.Tiers[next];
                     Details.text = "L" + (current + 1) + " → L" + (next + 1) + "  |  " + to.GlobalPointCost + " Upgrade Points\nRequires rank " + to.RequiredRank;
-                    state = eligible ? CatalogState.Available : panel.Session.Game!=null&&panel.Session.Game.isActiveAndEnabled&&!panel.Session.Game.CanManage || panel.Session.RankNumberFor(definition.Faction) < to.RequiredRank || !panel.Session.FactionActive(definition.Faction) ?
+                    state = eligible ? CatalogState.Available : panel.Session.Game!=null&&panel.Session.Game.isActiveAndEnabled&&!panel.Session.Game.CanManage || panel.Session.RankNumberFor(definition.Faction) < to.RequiredRank || panel.Session.Resources.Exp<to.RequiredExp || !panel.Session.FactionActive(definition.Faction) ?
                         CatalogState.Locked : CatalogState.Unaffordable;
                 }
             }
             StateLabel.text = state == CatalogState.Available ? global ? "Unlock next tier" : "Select to build" : reason;
             Action.interactable = state == CatalogState.Available;
             Background.color = state == CatalogState.Locked ? new Color(0.22f, 0.25f, 0.28f) :
-                state == CatalogState.Unaffordable ? new Color(0.48f, 0.12f, 0.14f) : new Color(0.08f, 0.25f, 0.31f);
+                state == CatalogState.Unaffordable ? new Color(0.48f, 0.12f, 0.14f) : panel.Theme!=null?panel.Theme.Card:new Color(0.08f, 0.25f, 0.31f);
             var feedback=Action.GetComponent<UnavailableActionFeedback>();if(feedback!=null)feedback.Configure(panel,reason);
             Thumbnail.sprite = now.Thumbnail;
-            Thumbnail.enabled = now.Thumbnail != null;
+            Thumbnail.enabled = now.Thumbnail != null;Thumbnail.preserveAspect=true;Title.gameObject.SetActive(true);Title.color=new Color(.92f,.96f,1);
         }
     }
 }

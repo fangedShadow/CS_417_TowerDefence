@@ -112,8 +112,10 @@ namespace TowerDefence.AirForce
             return null;
         }
 
+        public void HandleSharedPlacementRay(Ray ray,bool pressed){if(game.Preview.Active)HandleRay(ray,pressed);}
         private void Update()
         {
+            if(game.SharedCampaign){UpdateSelectionRing();if(!game.Preview.Active)ClearPointer();return;}
             if ((rightNearFar == null || LeftHand == null) && (searchTimer -= Time.unscaledDeltaTime) <= 0)
             {
                 searchTimer = 1;

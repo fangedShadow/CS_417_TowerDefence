@@ -17,18 +17,21 @@ MonoBehaviour:
   Faction: 0
   Kind: 3
   RequiresFoundation: 0
+  PlacementHeight: 0
   SupportedTowerKinds: 
   Tiers:
   - Prefab: {fileID: 5158040205287965945, guid: 87a2c36963f089e4592aae5d997759f0, type: 3}
-    Thumbnail: {fileID: 0}
+    Thumbnail: {fileID: 21300000, guid: 88653a78999cd5ce69632d25d0f9dab5, type: 3}
     RequiredRank: 1
+    RequiredExp: 0
     GlobalMoneyCost: 0
     GlobalPointCost: 0
     IndividualMoneyCost: 0
     IndividualPointCost: 0
   - Prefab: {fileID: 6725080847127509877, guid: 79b97ee31f9f55143886835b05d9cc15, type: 3}
-    Thumbnail: {fileID: 0}
+    Thumbnail: {fileID: 21300000, guid: 8b0cba94af41e3a66aafe73a050eae34, type: 3}
     RequiredRank: 2
+    RequiredExp: 0
     GlobalMoneyCost: 0
     GlobalPointCost: 2
     IndividualMoneyCost: 80
